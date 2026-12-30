@@ -1,0 +1,9 @@
+node_modules/
+.env*
+!.env.example
+*.log
+coverage/
+*.apk
+*.jks
+*.keystore
+.DS_Store
