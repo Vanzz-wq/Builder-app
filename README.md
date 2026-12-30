@@ -1,122 +1,81 @@
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="assets/banner.svg">
-  <img src="assets/banner.png" width="100%" alt="BuilderApp — Android builds, phone first. 0.1.0 Developer Preview.">
+  <img src="assets/banner.png" width="100%" alt="BuilderApp — Your device. Your code. Your builds.">
 </picture>
 
-<p align="center">
-  <a href="CHANGELOG.md"><img src="assets/version.svg" alt="Preview 0.1.0"></a>
-  <a href="https://github.com/Vanzz-wq/Builder-app/actions/workflows/ci.yml"><img src="assets/ci.svg" alt="CI configured for Node 22 and 24"></a>
-  <a href="LICENSE"><img src="assets/license.svg" alt="MIT license"></a>
-</p>
-
-<p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="#roadmap">Roadmap</a> ·
-  <a href="#contributing">Contributing</a>
-</p>
+[![Kotlin 2.1.20](https://img.shields.io/badge/Kotlin-2.1.20-177954)](gradle/libs.versions.toml)
+[![Android API 26+](https://img.shields.io/badge/Android-API%2026%2B-177954)](app/build.gradle.kts)
+[![MIT](assets/license.svg)](LICENSE)
+[![Android CI](https://github.com/Vanzz-wq/Builder-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Vanzz-wq/Builder-app/actions/workflows/ci.yml)
+[![Published release including pre-releases](https://img.shields.io/github/v/release/Vanzz-wq/Builder-app?include_prereleases&color=177954)](https://github.com/Vanzz-wq/Builder-app/releases)
 
 # BuilderApp
 
-BuilderApp is an open-source project for developers who work from a phone. The goal is to let you select an Android project, leave the browser while a cloud worker compiles it, and return to download a debug APK.
+**Your device. Your code. Your builds.**
 
-**0.1.0 Developer Preview** includes a working dashboard and API health check. Project uploads, cloud workers and APK downloads are still planned.
+BuilderApp is a native Kotlin Android app for working with local Android projects. The goal is to compile APKs on a phone without uploading source code.
 
-## Inside the preview
+**[v0.2.0-alpha.1 — Native Android Foundation](RELEASE_NOTES.md)** is a source preview. You can import and inspect projects. **Imported Gradle projects cannot be built yet.** A small experimental compiler targets the bundled Hello sample. Physical Android verification is pending. The release badge reflects published GitHub releases only.
 
-<picture>
-  <source media="(max-width: 600px)" srcset="assets/mobile.png">
-  <img src="assets/desktop.png" width="100%" alt="Running BuilderApp dashboard with the API online and all four build stages marked Planned">
-</picture>
+[Build from source](#build-builderapp) · [Engine design](docs/architecture.md) · [Privacy](PRIVACY.md) · [Roadmap](ROADMAP.md)
 
-[Mobile screenshot](assets/mobile.png) · [Desktop screenshot](assets/desktop.png)
+## Working locally
 
-- **Mobile dashboard** — Inspect the proposed build stages on a narrow screen without horizontal scrolling.
-- **Live health check** — Select **Refresh** to query the Node.js service. A failed request or five-second timeout displays **Unavailable**.
-- **Local development** — One Node.js process serves the dashboard and API. No Android SDK, cloud account or third-party runtime packages are required.
+- **Project library** — Copy a ZIP or folder through Android’s system picker. Inspect likely modules, literal package names and common variants. Rename the local entry, export a ZIP or delete the copy.
+- **Build workspace** — Edit the Hello text, check compatibility, start a debug attempt and inspect stages and elapsed time. History offers export, sharing or Android installation for verified outputs.
+- **Device controls** — Check ABI, Android version, available RAM and storage. Set a disk reserve, offline mode, theme and language. English and Indonesian are included.
+- **Private by default** — No account, analytics, ads, remote builds or project sync. App backup is disabled. A user-selected export or recipient can move a copy outside app storage.
 
-## Quick start
+![Concept artwork only, showing Projects and the experimental Hello workspace](assets/concept.svg)
 
-Use Node.js 22 or 24 with npm.
+*Design concept. Device screenshots are pending.*
+
+## Build BuilderApp
+
+Use Android Studio Meerkat or a compatible version with JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Install the SDK through SDK Manager and review its license. Open the repository root, sync Gradle and run the **app** configuration, or use a terminal with `ANDROID_HOME` configured.
 
 ```sh
 git clone https://github.com/Vanzz-wq/Builder-app.git
 cd Builder-app
-npm ci
-npm test
-npm start
+./gradlew assembleDebug
 ```
 
-Open [localhost:3000](http://localhost:3000). In a second terminal, check the API directly.
+Windows users can use `gradlew.bat assembleDebug`. The debug APK is written to **`app/build/outputs/apk/debug/app-debug.apk`**. Install it from Android Studio or with `adb install -r app/build/outputs/apk/debug/app-debug.apk` on an authorized test device.
 
-```sh
-curl http://localhost:3000/api/health
-```
+First-time setup and uncached build dependencies require internet access. After caching, try `./gradlew --offline assembleDebug`. Run `./gradlew test lintDebug` for host checks. Building BuilderApp itself does not establish on-device compilation support.
 
-A healthy web process returns HTTP 200 with `{"status":"ok","version":"0.1.0"}`. This endpoint measures only the web service.
-
-<details>
-<summary>Custom port and Docker</summary>
-
-Set `PORT` in your environment or copy [.env.example](.env.example) to `.env` and run `node --env-file=.env server/index.js`.
-
-To run the web preview in Docker, stop any local server using port 3000 first.
-
-```sh
-docker build -t builderapp:0.1.0 .
-docker run --rm -p 127.0.0.1:3000:3000 builderapp:0.1.0
-```
-
-</details>
-
-## Architecture
-
-![Today the browser requests health JSON from Node.js. The planned queue will dispatch jobs to isolated SDK workers and store APKs temporarily.](assets/architecture.svg)
-
-The [frontend](frontend/) requests health data from the [server](server/) on load and refresh. The server holds its public files in memory. There is no database or background job processing in this version.
-
-### Planned build pipeline
+## Local compiler experiment
 
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="assets/pipeline.svg">
-  <img src="assets/pipeline.png" width="100%" alt="Planned stages in order — import a project, queue the job, compile with Gradle and download an APK">
+  <img src="assets/pipeline.png" width="100%" alt="Hello source to DEX and manifest, signing and verification">
 </picture>
 
-The proposed API would return a job ID for a specific source revision. A developer could then close the browser, reconnect and check that job without resubmitting the project.
+On an ARM64 device, choose **Try Hello**, enter optional text, keep **Debug APK** selected and tap **Build sample APK**. Check **History** for the actual result. The [two-line language](sample-projects/hello/main.builder) only defines an activity and a text literal. The sample needs no network, SDK download or root. It does not compile Kotlin source.
 
-### Cloud infrastructure requirements
-
-| Planned resource | Why it matters |
+| Component | Compatibility in this alpha |
 | --- | --- |
-| Android toolchain images | Pinned JDK and SDK versions keep large platform downloads off the phone and make builds reproducible. |
-| Isolated compute | Gradle needs CPU, memory and scratch space. Project scripts can execute arbitrary code, so each job needs a disposable sandbox with resource limits and restricted network access. |
-| Durable queue | Persist job state across disconnects, enforce quotas and recover when a worker disappears. |
-| Temporary private storage | Let workers shut down before a phone reconnects. Check ownership, expire download links and delete artifacts on schedule. |
+| Android | Minimum API 26, target 35. ARM64 only for the sample. Physical coverage pending. |
+| Resources | At least 128 MiB available RAM and the selected free-space reserve (64 MiB by default) for sample admission. These thresholds are provisional. |
+| dexlib2 and binary XML | Embedded code generation for Hello only |
+| Signing and alignment | Android Keystore and apksig v2 path pending device tests. Host checks use zipalign. |
+| D8 / R8 | Optional checksummed JAR cache only. Disable offline mode and request the download under Tools. |
+| OpenJDK, Gradle, Kotlin compiler | No supported isolated runtime on stock Android in this version |
+| SDK platforms and AAPT2 | No redistributed SDK or verified Bionic toolchain |
+| Imported builds and release signing | Blocked, including when online |
 
-BuilderApp is seeking open-source cloud sponsorship for experiments with trusted sample projects. The first runs would measure build time, peak memory, disk use and cleanup costs to inform capacity estimates.
+## Architecture
 
-[Read the architecture and isolation plan](docs/architecture.md)
+![Compose connects to a ViewModel and Room. The Hello path produces a private APK from local source.](assets/architecture.svg)
 
-## Roadmap
+Compose and Material 3 render state from a Kotlin ViewModel, coroutines and Flow. Room stores project metadata and attempts. DataStore persists preferences. Separate Kotlin modules handle compatibility, bounded storage, tool downloads and compilation. See [architecture and distribution research](docs/architecture.md) and the [verification procedure](docs/verification.md).
 
-1. **Trusted builds** — Compile the same sample on two clean workers and verify teardown.
-2. **Private queue** — Add authentication, quotas, job status and recovery after worker loss.
-3. **Artifact delivery** — Test owner-only access, link expiry and automatic deletion.
-4. **External testing** — Review isolation, abuse controls and operating costs before accepting outside projects.
+## Next steps
 
-See the [development roadmap](ROADMAP.md) for milestone criteria. No release dates are committed.
+The next milestones are ARM64 validation, a sandboxed Android toolchain experiment and a trusted Gradle fixture. [Roadmap](ROADMAP.md) lists the gates before accepting executable projects.
 
-## Contributing
-
-Start with the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md). Mobile layout reports are especially useful. Include your device, browser, viewport width and steps to reproduce. Run `npm test` before submitting a change.
-
-## Security
-
-Keep the preview in a controlled environment. It has no authentication. Never share signing keys, tokens or private project files in an issue. Follow the [security policy](SECURITY.md) to report vulnerabilities privately.
+Read [Contributing](CONTRIBUTING.md) for host and device checks and [Security](SECURITY.md) for private reporting. Never post private source or signing keys.
 
 ---
 
-<p align="center">
-  <img src="assets/logo.svg" width="28" alt=""><br>
-  <strong>BuilderApp</strong> · <a href="LICENSE">MIT license</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="#builderapp">Back to top</a>
-</p>
+<img src="assets/logo.svg" width="24" alt=""> **BuilderApp** · [MIT](LICENSE) · [Changelog](CHANGELOG.md) · [Archived web prototype](https://github.com/Vanzz-wq/Builder-app/tree/legacy/web-preview)

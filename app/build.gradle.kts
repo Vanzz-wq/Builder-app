@@ -1,0 +1,44 @@
+plugins {
+    alias(libs.plugins.application)
+    alias(libs.plugins.android)
+    alias(libs.plugins.compose)
+    alias(libs.plugins.ksp)
+}
+
+android {
+    namespace = "dev.builderapp"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "dev.builderapp"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 2
+        versionName = "0.2.0-alpha.1"
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    buildFeatures { compose = true }
+    sourceSets["main"].assets.srcDir("../sample-projects")
+    packaging.resources.excludes += setOf("META-INF/DEPENDENCIES", "META-INF/INDEX.LIST")
+}
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+
+dependencies {
+    implementation(project(":core:common"))
+    implementation(project(":core:storage"))
+    implementation(project(":core:security"))
+    implementation(project(":core:toolchain"))
+    implementation(project(":core:buildengine"))
+    implementation(libs.room)
+    ksp(libs.processor)
+    implementation(libs.data)
+    implementation(libs.activity)
+    implementation(libs.compose)
+    implementation(libs.lifecycle)
+    implementation(libs.model)
+    implementation(libs.coroutines)
+    implementation(libs.document)
+    testImplementation(libs.junit)
+}

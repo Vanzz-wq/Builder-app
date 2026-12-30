@@ -1,10 +1,20 @@
 # Contributing
 
-Follow the [local setup](README.md#run-locally) and [code of conduct](CODE_OF_CONDUCT.md). Discuss large changes in an issue first.
+Read the [code of conduct](CODE_OF_CONDUCT.md) and [architecture notes](docs/architecture.md). Start a focused branch from main. Use Kotlin and keep new UI text available in English and Indonesian. Preserve the offline default. Explain any network access, native library or new redistribution requirements in the pull request.
 
-1. Fork the repository and branch from main.
-2. Keep changes focused. Add regression tests for behavior changes and update English documentation.
-3. Run `npm ci` and `npm test`. For UI changes, check narrow and wide screens, keyboard navigation and API failure states.
-4. Open a pull request explaining the problem, changes and test results. Include screenshots for visual changes.
+Follow the [setup guide](README.md#build-builderapp) and run the following from the repository root.
 
-Label planned features clearly. Keep credentials, signing material and private projects out of examples. Follow [SECURITY.md](SECURITY.md) for sensitive reports.
+```sh
+./gradlew test lintDebug assembleDebug
+```
+
+Core tests cover compatibility gates, ZIP handling, cache policy and the host compiler fixture. Inspect the fixture with Build Tools 35.0.0 using `apksigner verify --verbose`, `aapt dump badging` and `zipalign -c 4` on `core/buildengine/build/sample/hello.apk`.
+
+## Device checklist
+
+1. Record device, ABI, API and commit. Test large fonts, both languages, themes, rotation and the wide layout.
+2. In airplane mode, import a disposable ZIP and tree. Rename, export, reopen and delete. Confirm imported builds and release signing are blocked.
+3. On ARM64, change Hello text and attempt a debug build. Record real errors. Verify any output independently, install through the system prompt and check the displayed text. Repeat with a second string.
+4. Test cancellation and low storage. Confirm no incomplete output is offered. Check that offline mode prevents downloads. Test explicit tool download, verification, repair and removal separately.
+
+Report host checks separately from phone results. Avoid uploading personal data. Follow [SECURITY.md](SECURITY.md) for sensitive issues.

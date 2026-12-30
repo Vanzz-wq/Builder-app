@@ -1,9 +1,10 @@
-node_modules/
-.env*
-!.env.example
-*.log
-coverage/
+.gradle/
+.kotlin/
+.idea/
+**/build/
+local.properties
 *.apk
 *.jks
 *.keystore
-.DS_Store
+*.log
+*.iml

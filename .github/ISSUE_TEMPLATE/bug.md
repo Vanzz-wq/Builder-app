@@ -7,7 +7,7 @@ labels: bug
 For vulnerabilities follow SECURITY.md. Remove credentials and private data.
 
 ## Environment
-Version, browser, device and Node.js version
+BuilderApp version, Android API, ABI, device and available storage
 
 ## Steps to reproduce
 

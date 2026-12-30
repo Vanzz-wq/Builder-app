@@ -1,0 +1,23 @@
+name: Prepare draft pre-release
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew test lintDebug assembleDebug
+      - name: Create source-only draft for maintainer review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sed "s|(assets/|(https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/assets/|g" RELEASE_NOTES.md > "$RUNNER_TEMP/notes.md"
+          gh release create v0.2.0-alpha.1 --target "$GITHUB_SHA" --draft --prerelease \
+            --title "v0.2.0-alpha.1 — Native Android Foundation" --notes-file "$RUNNER_TEMP/notes.md"
