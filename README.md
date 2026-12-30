@@ -15,9 +15,19 @@
 
 BuilderApp is a native Kotlin Android app for working with local Android projects. The goal is to compile APKs on a phone without uploading source code.
 
-**[v0.2.0-alpha.2 — Local Kotlin Builds](RELEASE_NOTES.md)** is an experimental source preview. **Pocket** is the first supported imported Gradle project. It compiles a real Kotlin activity with a fixed build recipe in Termux and returns the unsigned APK to BuilderApp for signing. **The pipeline has passed host tests. No physical Android build has been verified.** Other Gradle and Android Gradle Plugin projects remain inspection-only.
+**[v0.2.0-alpha.2 — Local Kotlin Builds](RELEASE_NOTES.md)** is an experimental Android pre-release. **Pocket** is the first supported imported Gradle project. It compiles a real Kotlin activity with a fixed build recipe in Termux and returns the unsigned APK to BuilderApp for signing. **The pipeline has passed host tests. No physical Android build has been verified.** Other Gradle and Android Gradle Plugin projects remain inspection-only.
 
 [Physical phone setup](docs/device-testing.md) · [Build from source](#build-builderapp) · [Engine design](docs/architecture.md) · [Privacy](PRIVACY.md)
+
+## Install v0.2.0-alpha.2
+
+[Download signed APK](https://github.com/Vanzz-wq/Builder-app/releases/download/v0.2.0-alpha.2/BuilderApp-v0.2.0-alpha.2.apk) · [Source ZIP](https://github.com/Vanzz-wq/Builder-app/releases/download/v0.2.0-alpha.2/BuilderApp-v0.2.0-alpha.2-source.zip) · [SHA-256 checksums](https://github.com/Vanzz-wq/Builder-app/releases/download/v0.2.0-alpha.2/SHA256SUMS.txt)
+
+Use an ARM64 Android 8.0+ test device. Verify the download against the checksums, open the APK and follow Android’s installation prompt. If prompted, allow installation from your chosen app only for this install. Revoke the permission afterward.
+
+**Upgrading from a development build?** Android cannot update an app signed with a different key. Export projects and APKs before uninstalling a conflicting debug build. Uninstalling deletes private files, build history and local signing keys.
+
+The APK includes the app and samples. Pocket also requires [local Termux setup](docs/device-testing.md). No cloud account is needed.
 
 ## Working locally
 
@@ -35,12 +45,14 @@ BuilderApp is a native Kotlin Android app for working with local Android project
 Use Android Studio Meerkat or a compatible version with JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Install the SDK through SDK Manager and review its license. Open the repository root, sync Gradle and run the **app** configuration, or use a terminal with `ANDROID_HOME` configured.
 
 ```sh
-git clone https://github.com/Vanzz-wq/Builder-app.git
+git clone --branch v0.2.0-alpha.2 https://github.com/Vanzz-wq/Builder-app.git
 cd Builder-app
 ./gradlew assembleDebug
 ```
 
 Windows users can use `gradlew.bat assembleDebug`. The debug APK is written to **`app/build/outputs/apk/debug/app-debug.apk`**. Install it from Android Studio or with `adb install -r app/build/outputs/apk/debug/app-debug.apk` on an authorized test device.
+
+For an unsigned release build, run `./gradlew assembleRelease`. Find the result at `app/build/outputs/apk/release/app-release-unsigned.apk`. [Sign your own build](https://developer.android.com/build/building-cmdline#sign_cmdline) before installing. The published APK uses a dedicated alpha certificate. Its private key is excluded from the source.
 
 First-time setup and uncached build dependencies require internet access. After caching, try `./gradlew --offline assembleDebug`. Run `./gradlew test lintDebug` for host checks. Building BuilderApp itself does not establish on-device compilation support.
 
