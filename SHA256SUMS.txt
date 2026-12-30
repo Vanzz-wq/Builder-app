@@ -1,0 +1,3 @@
+f7153314012f39e3e44d11706218a70bf68fed1d1fc907b6b0456d26649aa6f7  BuilderApp-v0.2.0-alpha.2.apk
+cbf9df89dd22a7b22c7eab8d12b7bbd10c432f6fdbc8a0af0fef95bfc5f26d6b  BuilderApp-v0.2.0-alpha.2-source.zip
+92d234c3c59cebc988f57ae32cc67c2f0e94cdce0b9706499e8deaa2d4b3ada1  README.md
