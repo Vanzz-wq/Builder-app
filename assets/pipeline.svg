@@ -6,17 +6,17 @@
 <g transform="translate(105 61)">
 <circle r="33" fill="#10382c" stroke="#36c28c"/>
 <path d="M-15-12h12l5 6h14v19h-31Z" stroke="#85ffca" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<text text-anchor="middle" y="70" font-size="26">Import</text></g>
+<text text-anchor="middle" y="70" font-size="26">Source</text></g>
 <g transform="translate(315 61)">
 <circle r="33" fill="#10382c" stroke="#36c28c"/>
 <path d="M-15-11h30M-15 0h30M-15 11h30" stroke="#85ffca" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<text text-anchor="middle" y="70" font-size="26">Queue</text></g>
+<text text-anchor="middle" y="70" font-size="26">DEX</text></g>
 <g transform="translate(525 61)">
 <circle r="33" fill="#10382c" stroke="#36c28c"/>
 <path d="M-9-11l-11 11 11 11M9-11l11 11-11 11M4-16l-8 32" stroke="#85ffca" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<text text-anchor="middle" y="70" font-size="26">Compile</text></g>
+<text text-anchor="middle" y="70" font-size="26">Sign</text></g>
 <g transform="translate(735 61)">
 <circle r="33" fill="#10382c" stroke="#36c28c"/>
 <path d="M0-17v24m-9-9 9 9 9-9M-15 7v9h30V7" stroke="#85ffca" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<text text-anchor="middle" y="70" font-size="26">Download</text></g>
+<text text-anchor="middle" y="70" font-size="26">Verify</text></g>
 </svg>

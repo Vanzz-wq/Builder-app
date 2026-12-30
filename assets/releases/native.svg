@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="460" viewBox="0 0 1280 460" font-family="Arial,sans-serif" fill="#eefaf6">
+<rect width="100%" height="100%" rx="18" fill="#071210"/>
+<defs>
+<radialGradient id="light"><stop stop-color="#0c7553"/><stop offset="1" stop-color="#071210"/></radialGradient>
+<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#72ffce" opacity=".18"/></pattern>
+<path id="routes" d="M700 0v90l90 52v62l160 92M1280 80l-106 61v66l-160 92M980 117v125M1280 391l-105-60-176 95M685 460l160-93"/>
+</defs>
+<ellipse cx="981" cy="230" rx="470" ry="388" fill="url(#light)"/>
+<rect x="600" width="680" height="460" fill="url(#dots)"/>
+<g fill="none" stroke-linecap="round"><use href="#routes" stroke="#226650" stroke-width="2"/>
+<use href="#routes" class="flow" stroke="#78ffca" stroke-width="5" stroke-dasharray="1 179"/>
+<rect x="924" y="33" width="112" height="173" rx="20" stroke="#82FFD0" fill="#0d2722" stroke-width="5"/><path d="M963 49h34M967 87l-14 13 14 13m26-26 14 13-14 13m-8-30-10 34" stroke="#82FFD0" stroke-width="5"/></g>
+<svg x="730" y="118" width="500" height="320" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 270">
+ <defs>
+  <linearGradient id="side"><stop stop-color="#10654f"/><stop offset=".5" stop-color="#19bf87"/><stop offset=".51" stop-color="#098459"/><stop offset="1" stop-color="#054433"/></linearGradient>
+  <linearGradient id="top" x2="1" y2="1"><stop stop-color="#52ffbb"/><stop offset="1" stop-color="#0db97c"/></linearGradient>
+  <g id="layer" stroke="#4fffb6" stroke-linejoin="round">
+   <path fill="url(#side)" d="M98 103v17q0 5 9 10l92 46q11 5 22 0l92-46q9-5 9-10v-17Z"/>
+   <path fill="#0b382d" d="M107 94l92-46q11-5 22 0l92 46q18 9 0 18l-92 46q-11 5-22 0l-92-46q-18-9 0-18Z"/>
+  </g>
+ </defs>
+ <g stroke="#20ce8c" fill="none" opacity=".55">
+  <path d="m0 92 68 34v42l142 71 142-71v-42l68-34M0 207l100-50m220 0 100 50M44 40l62 31h48m112 0h48l62-31M210 239v31"/>
+  <g fill="#4fffb6"><circle cx="68" cy="126" r="4"/><circle cx="352" cy="126" r="4"/><circle cx="210" cy="239" r="4"/></g>
+ </g>
+ <use href="#layer" y="54" opacity=".55"/><use href="#layer" y="27"/><use href="#layer"/>
+ <path fill="url(#top)" d="m107 94 92-46q11-5 22 0l92 46q18 9 0 18l-92 46q-11 5-22 0l-92-46q-18-9 0-18Z"/>
+ <g transform="translate(210 105) matrix(.87 .43 -1 .5 0 0)" fill="#043929">
+  <path d="M-48 18a48 48 0 0 1 96 0Z"/>
+  <path stroke="#043929" stroke-width="4" stroke-linecap="round" d="m-24-20-10-17m58 17 10-17"/>
+  <g fill="#49efaa"><circle cx="-22" cy="-2" r="4"/><circle cx="22" cy="-2" r="4"/></g>
+ </g>
+</svg>
+
+<svg x="65" y="104" width="64" height="64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <path fill="#47efad" d="M4 13 24 2l20 11-20 11z"/>
+  <path fill="#19cb88" d="m4 19 20 11 20-11v8L24 38 4 27z"/>
+  <path fill="#099d70" d="m4 33 20 11 20-11-20 15z"/>
+</svg>
+
+<text x="153" y="146" font-family="monospace" font-size="24" letter-spacing="2" fill="#69efb8">v0.2.0-alpha.1</text>
+<text x="62" y="280" font-size="116" font-weight="700" letter-spacing="-6">BuilderApp</text>
+<g transform="translate(70 343)" font-family="monospace" font-size="31" fill="#9afbd3">
+<text>Native Android Foundation</text>
+</g>
+</svg>

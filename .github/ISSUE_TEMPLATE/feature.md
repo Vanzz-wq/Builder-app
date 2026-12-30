@@ -10,4 +10,4 @@ labels: enhancement
 
 ## How to verify success
 
-## Security and cloud resource considerations
+## Privacy, memory and storage considerations
