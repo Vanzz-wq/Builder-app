@@ -1,0 +1,60 @@
+Linux x86_64 host · JDK 17 · Gradle 8.11.1 · Build Tools 35.0.0
+Command: python3 tools/termux/test_worker.py
+First job is deliberately invalid Kotlin. Second job uses Pocket.
+Environment options omitted. This is not an Android device log.
+
+Host test
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+> Task :compileResources
+> Task :linkResources
+
+> Task :compileKotlin
+src/main/kotlin/MainActivity.kt:2:22: error: property must be initialized or be abstract.
+class MainActivity { val broken = }
+                     ^^^^^^^^^^
+src/main/kotlin/MainActivity.kt:2:34: error: syntax error: Expecting an expression.
+class MainActivity { val broken = }
+                                 ^
+
+> Task :compileKotlin FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileKotlin'.
+> Process 'command '/tmp/jdk/bin/java'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 4s
+3 actionable tasks: 3 executed
+
+Gradle exit 1. Check Kotlin errors or run setup for missing dependencies.
+.Host test
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+> Task :compileResources
+> Task :linkResources
+
+> Task :compileKotlin
+
+> Task :bytecode
+
+> Task :dexKotlin
+
+> Task :packageDebug
+> Task :assembleDebug
+
+BUILD SUCCESSFUL in 2m 10s
+7 actionable tasks: 7 executed
+
+.
+----------------------------------------------------------------------
+Ran 2 tests in 197.441s
+
+OK

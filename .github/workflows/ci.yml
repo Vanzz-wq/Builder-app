@@ -13,11 +13,23 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew test lintDebug assembleDebug
-      - name: Inspect host-generated sample
+        with:
+          gradle-version: '8.11.1'
+      - name: Resolve pinned Pocket compiler dependencies
         run: |
-          tools="$ANDROID_HOME/build-tools/35.0.0"
-          file=core/buildengine/build/sample/hello.apk
-          "$tools/apksigner" verify --verbose "$file"
-          "$tools/aapt" dump badging "$file"
-          "$tools/zipalign" -c 4 "$file"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+          echo "BUILDER_ANDROID_JAR=$ANDROID_HOME/platforms/android-35/android.jar" >> "$GITHUB_ENV"
+          BUILDER_ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar" gradle -p sample-projects/pocket resolveTools
+      - name: Compile Pocket and exercise worker on host
+        run: |
+          gradle -p sample-projects/pocket --offline assembleDebug
+          python3 tools/termux/test_worker.py
+      - run: ./gradlew -PpocketApk=sample-projects/pocket/build/unsigned.apk test lintDebug assembleDebug
+      - name: Inspect both host-generated samples and packaged assets
+        run: |
+          for file in core/buildengine/build/sample/{hello,pocket}.apk; do
+            apksigner verify --verbose "$file"
+            aapt dump badging "$file"
+            zipalign -c 4 "$file"
+          done
+          unzip -t app/build/outputs/apk/debug/app-debug.apk assets/pocket/build.gradle assets/hello/main.builder

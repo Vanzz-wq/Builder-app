@@ -1,31 +1,33 @@
 # Native architecture
 
-BuilderApp has two distinct build paths. The Gradle wrapper builds BuilderApp on a development host. On Android, the **Hello** experiment uses a small Kotlin compiler for a fixed two-line language. No host tools are copied into the phone.
+The repository wrapper builds BuilderApp on a development host. The app offers two independent local experiments. **Hello** assembles a two-line language in the app process. **Pocket** builds real Kotlin through a second local Android application, Termux. No project is sent to a build server.
 
-![Compose, ViewModel and Room above the sample compiler](../assets/architecture.svg)
+## How Pocket builds
 
-## Boundaries
+1. Compose screens collect Flow state from the Studio ViewModel. Android's storage picker imports a bounded copy into private storage. Room stores metadata and build history. DataStore stores preferences.
+2. Static module detection does not evaluate Gradle. The selected module must match the bundled [Pocket Gradle project](../sample-projects/pocket). BuilderApp checks five fixed files and permits one editable Kotlin file. Extra source files are rejected. Wrappers, plugins, local properties and other root files are never forwarded.
+3. After explicit confirmation, a temporary Storage Access Framework grant targets only the Termux documents provider and its BuilderApp directory. No full storage access, command service or network socket is used. A recently updated worker status is required. The app writes a random job ID, Kotlin input and request marker. Termux runs under its own Android UID.
+4. The [worker](../tools/termux/worker.py) stages the source with a trusted local copy of the Gradle project in a fresh temporary directory. It launches a fixed argument list with offline dependency resolution, one worker, file watching disabled and no persistent daemon. Gradle may fork a single-use JVM. The worker limits Gradle, Kotlin and D8 heaps separately to 384, 512 and 768 MiB. These are not total resource quotas.
+5. The [recipe](../sample-projects/pocket/build.gradle) compiles resources with AAPT2, links the manifest against SDK 35, compiles Kotlin 2.1.20, packages bytecode, runs D8 8.9.35 with the runtime dependencies, stores the entries and aligns the ZIP. This is a custom Android Gradle project. Android Gradle Plugin builds, product flavors, additional modules, native dependencies and user-defined Gradle tasks are unsupported.
+6. The worker retains the last 32 KiB of combined compiler output. Exit zero, a new unsigned APK and a matching transfer digest are required. BuilderApp checks size, expected ZIP entries, package, activity and absence of requested permissions, signs with a separate Android Keystore debug key and verifies the APK v2 signature. A checksum detects transfer errors. It cannot authenticate a compromised worker.
+7. Cancellation signals the worker, which kills the Gradle process group. The worker has a ten-minute limit and the app waits up to eleven minutes. Android can kill either process. Escaped children, interrupted transfers and private cache remnants require device testing. There is no durable scheduler.
 
-- **app** holds the Compose screens, theme, English and Indonesian labels, Storage Access Framework launchers and Android integrations. Screens share a ViewModel and collect lifecycle-aware flows. They stay in one Android module to keep the early navigation and resource model simple.
-- **core/common** evaluates ABI, API, storage, RAM, variant and project policy. These are preconditions, not evidence of device compatibility.
-- **core/security** validates names and counts bytes as they are written. **core/storage** manages ZIP streams and scans scripts for literal metadata. Files live below generated IDs in private storage. Room tracks project names, timestamps and sample attempts. Preferences use DataStore.
-- **core/toolchain** manages one pinned, inert R8 cache entry. **core/buildengine** produces the experimental APK. AndroidKeyStore signing credentials are acquired only by the Android integration. The JVM test generates its own disposable PKCS12 fixture.
+## Toolchain sources and licenses
 
-## Sample path
-
-The bundled [source](../sample-projects/hello/main.builder) declares an activity name and a text literal. The compiler emits constructor and onCreate instructions with dexlib2, serializes binary XML, compresses both entries, signs with apksig and checks the v2 signature before moving the result into private storage. The sample contains no native libraries or uncompressed entries. Host CI checks alignment with zipalign. There is no general resource compiler or Kotlin source parser.
-
-A single foreground job runs on an IO dispatcher. Cancellation and the 60-second timeout are cooperative at stage boundaries. A Keystore or library call may finish first. Memory and disk gates are admission checks, not hard quotas. Process death may interrupt imports or leave private temporary files. There is no durable background scheduler.
-
-## Android toolchain investigation
-
-| Component | Evidence and decision |
+| Component | Source and constraints |
 | --- | --- |
-| OpenJDK | The [Termux port](https://github.com/termux/termux-packages/tree/master/packages/openjdk-17) depends on Android-specific spawn and shared-memory libraries and a particular prefix. ART is not the desktop JVM. No embedded JDK. |
-| Gradle and Kotlin | [Gradle](https://github.com/termux/termux-packages/tree/master/packages/gradle) and [Kotlin](https://github.com/termux/termux-packages/tree/master/packages/kotlin) packages rely on a JVM. Native services, subprocesses, memory and daemon lifetimes require separate testing. No daemon or wrapper is started. |
-| SDK platforms | android.jar supplies compile stubs, not a runtime. Any future provisioner must present the applicable [SDK terms](https://developer.android.com/studio/terms), record acceptance and respect redistribution restrictions. No SDK archive is bundled. |
-| AAPT2 and alignment | [Android build tools port](https://github.com/termux/android-build-tools) and [package recipe](https://github.com/termux/termux-packages/tree/master/packages/aapt) are candidates. ARM64 Bionic linkage and dependencies including libc++, PNG, expat and zlib must be audited. Desktop glibc binaries cannot be assumed to run. |
-| D8 / R8 | [Google Maven](https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.9.35/r8-8.9.35.jar) provides JVM bytecode. The optional 18,012,736-byte cache uses a SHA-256 pinned from the upstream artifact, not an independent signature. A new pin requires code review. Reinstall repairs the same version. Never dynamically load this JAR. |
-| Signing | apksig and AndroidKeyStore require device verification, including non-exportable RSA keys and provider support. No release keys, import or release signing. |
+| OpenJDK | [Termux OpenJDK 21](https://github.com/termux/termux-packages/tree/master/packages/openjdk-21) depends on Android-specific spawn and shared-memory libraries. Check GPLv2 and applicable Classpath Exception notices for the installed distribution. ART alone cannot run desktop Gradle. |
+| Gradle | [Termux package](https://github.com/termux/termux-packages/tree/master/packages/gradle), Apache 2.0 with third-party notices. The app never launches an imported wrapper. |
+| Kotlin | [JetBrains compiler and stdlib](https://github.com/JetBrains/kotlin), Apache 2.0. The worker resolves the pinned JVM compiler from Maven Central instead of relying on the rolling Termux Kotlin package. |
+| AAPT2 and zipalign | [Android tools port](https://github.com/termux/android-build-tools) via the [Termux aapt package](https://github.com/termux/termux-packages/tree/master/packages/aapt), Apache 2.0. Requires ARM64 Bionic-compatible binaries and native dependencies including libc++, PNG and zlib. |
+| D8 | [R8 from Google Maven](https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.9.35/r8-8.9.35.jar), BSD-style upstream license with third-party notices. Pocket uses Gradle's verified dependency cache. The legacy Tools download is an independent inert cache. |
+| Android SDK | Supply licensed platform 35 stubs and resources under the [SDK terms](https://developer.android.com/studio/terms). No platform or build-tools archive is redistributed. |
+| Signing | Android Keystore and Android's apksig library (Apache 2.0). No production signing or key export. |
 
-Android 10+ [restricts execution from writable app directories](https://developer.android.com/about/versions/10/behavior-changes-10#execute-permission). A future native backend would need reviewed APK-packaged ARM64 libraries and an isolated process with explicit file descriptors, no project-wide credentials, bounded output, timeouts and termination on cancellation. A separate process under the same UID alone would not isolate secrets. Until verified, all imported scripts are blocked, including offline. Never bypass platform restrictions or request root.
+The dependency [verification file](../sample-projects/pocket/gradle/verification-metadata.xml) contains hashes recorded from the resolved repositories. Review provenance and applicable license notices on updates. The app does not bundle a JDK, native Termux executable, compiler distribution or SDK. Review runtime dependency licenses before distributing generated APKs.
+
+Android 10+ [restricts execution in writable app directories](https://developer.android.com/about/versions/10/behavior-changes-10#execute-permission). BuilderApp does not attempt to execute downloaded binaries. Termux must supply a functioning local environment. Its UID is separate from BuilderApp but the compiler can access Termux data. Use a clean profile and trusted inputs. This is not a sandbox for arbitrary builds.
+
+## Hello
+
+The bundled [Hello fixture](../sample-projects/hello/main.builder) uses dexlib2 and a binary XML writer without a Kotlin compiler. A cooperative 60-second timeout applies between stages. Its success gives no evidence about Pocket, Termux or arbitrary projects.

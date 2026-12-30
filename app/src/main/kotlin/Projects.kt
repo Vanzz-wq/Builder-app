@@ -11,13 +11,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun picker(action: String, type: String?, onPicked: (Uri) -> Unit): (String) -> Unit {
+fun picker(action: String, type: String?, localOnly: Boolean = true, onPicked: (Uri) -> Unit): (String) -> Unit {
     val launcher = rememberLauncherForActivityResult(StartActivityForResult()) {
         if (it.resultCode == Activity.RESULT_OK) it.data?.data?.let(onPicked)
     }
     return { title ->
         launcher.launch(Intent(action).apply {
-            putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+            if (localOnly) putExtra(Intent.EXTRA_LOCAL_ONLY, true)
             if (type != null) {
                 addCategory(Intent.CATEGORY_OPENABLE)
                 setType(type)
@@ -29,6 +29,7 @@ fun picker(action: String, type: String?, onPicked: (Uri) -> Unit): (String) -> 
 
 @Composable
 fun Projects(vm: Studio, projects: List<Project>, go: (Page) -> Unit) {
+    val pocket = picker(Intent.ACTION_CREATE_DOCUMENT, "application/zip") { vm.exportPocket(it) }
     val zip = picker(Intent.ACTION_OPEN_DOCUMENT, "application/zip") { vm.import(it, false) }
     val folder = picker(Intent.ACTION_OPEN_DOCUMENT_TREE, null) { vm.import(it, true) }
     var exporting by rememberSaveable { mutableStateOf("") }
@@ -39,6 +40,9 @@ fun Projects(vm: Studio, projects: List<Project>, go: (Page) -> Unit) {
     Actions {
         Button({ zip("") }, enabled = !busy) { Text("ZIP") }
         OutlinedButton({ folder("") }, enabled = !busy) { Text(tr("Folder","Folder")) }
+    }
+    TextButton({ pocket("Pocket.zip") }, enabled = !busy) {
+        Text(tr("Save Pocket Kotlin sample ZIP", "Simpan ZIP contoh Kotlin Pocket"))
     }
     projects.forEach { p ->
         key(p.id) {

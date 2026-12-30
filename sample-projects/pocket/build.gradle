@@ -1,0 +1,84 @@
+// Portable Android debug recipe. Bionic tools come from the user's Termux installation.
+repositories {
+    google { content { includeGroup 'com.android.tools' } }
+    mavenCentral()
+}
+configurations {
+    compiler
+    dexer
+    runtimeLib
+}
+dependencies {
+    dexer 'com.android.tools:r8:8.9.35@jar'
+    compiler 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.1.20'
+    runtimeLib 'org.jetbrains.kotlin:kotlin-stdlib:2.1.20'
+}
+
+def platform = System.getenv('BUILDER_ANDROID_JAR')
+def out = layout.buildDirectory.get().asFile
+def classes = new File(out, 'classes')
+def dex = new File(out, 'dex')
+def manifest = file('src/main/AndroidManifest.xml')
+def resources = new File(out, 'resources.zip')
+def base = new File(out, 'base.apk')
+def merged = new File(out, 'merged.apk')
+def result = new File(out, 'unsigned.apk')
+
+tasks.register('resolveTools') {
+    doLast {
+        (configurations.dexer.files + configurations.compiler.files + configurations.runtimeLib.files).each { println it.name }
+    }
+}
+tasks.register('compileResources', Exec) {
+    doFirst { out.mkdirs() }
+    commandLine 'aapt2', 'compile', '--dir', 'src/main/res', '-o', resources
+}
+tasks.register('linkResources', Exec) {
+    dependsOn 'compileResources'
+    commandLine 'aapt2', 'link', '-I', platform, '--manifest', manifest,
+        '--min-sdk-version', '26', '--target-sdk-version', '35', '-o', base, resources
+}
+tasks.register('compileKotlin', JavaExec) {
+    dependsOn 'linkResources'
+    classpath = configurations.compiler
+    mainClass = 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler'
+    maxHeapSize = '512m'
+    doFirst {
+        classes.mkdirs()
+        args '-no-stdlib', '-no-reflect', '-jvm-target', '1.8',
+            '-classpath', platform + File.pathSeparator + configurations.runtimeLib.asPath,
+            '-d', classes.absolutePath, file('src/main/kotlin').absolutePath
+    }
+}
+tasks.register('bytecode', Jar) {
+    dependsOn 'compileKotlin'
+    from classes
+    destinationDirectory = out
+    archiveFileName = 'classes.jar'
+}
+tasks.register('dexKotlin', JavaExec) {
+    classpath = configurations.dexer
+    mainClass = 'com.android.tools.r8.D8'
+    maxHeapSize = '768m'
+    dependsOn 'bytecode'
+    doFirst {
+        dex.mkdirs()
+        args(['--thread-count', '2', '--debug', '--min-api', '26', '--lib', platform, '--output', dex,
+            new File(out, 'classes.jar')] + configurations.runtimeLib.files.toList())
+    }
+}
+tasks.register('packageDebug') {
+    dependsOn 'dexKotlin'
+    doLast {
+        def files = fileTree(dex).matching { include 'classes*.dex' }.files
+        assert files.size() == 1
+        ant.zip(destfile: merged, compress: false) {
+            zipfileset(src: base)
+            fileset(dir: dex, includes: 'classes.dex')
+        }
+    }
+}
+tasks.register('assembleDebug', Exec) {
+    dependsOn 'packageDebug'
+    commandLine 'zipalign', '-f', '4', merged, result
+}

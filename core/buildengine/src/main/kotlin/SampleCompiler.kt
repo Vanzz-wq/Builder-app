@@ -57,7 +57,6 @@ fun compileSample(source: String, output: File, key: KeyStore.PrivateKeyEntry, s
     val message = lines.last().removePrefix("text ")
     require(message.length in 1..256)
     val temp = File.createTempFile("unsigned", ".apk", output.parentFile)
-    val signed = File.createTempFile("signed", ".apk", output.parentFile)
     try {
         stage("DEX")
         val code = dex(name, message)
@@ -69,6 +68,15 @@ fun compileSample(source: String, output: File, key: KeyStore.PrivateKeyEntry, s
                 zip.closeEntry()
             }
         }
+        signDebug(temp, output, key, stage)
+    } finally {
+        temp.delete()
+    }
+}
+
+fun signDebug(temp: File, output: File, key: KeyStore.PrivateKeyEntry, stage: (String) -> Unit) {
+    val signed = File.createTempFile("signed", ".apk", output.parentFile)
+    try {
         stage("APK Signature Scheme v2")
         val signer = ApkSigner.SignerConfig.Builder("debug", KeyConfig.Jca(key.privateKey),
             listOf(key.certificate as X509Certificate)).build()
@@ -82,6 +90,5 @@ fun compileSample(source: String, output: File, key: KeyStore.PrivateKeyEntry, s
         check(signed.renameTo(output))
     } finally {
         signed.delete()
-        temp.delete()
     }
 }

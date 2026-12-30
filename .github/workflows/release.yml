@@ -19,5 +19,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sed "s|(assets/|(https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/assets/|g" RELEASE_NOTES.md > "$RUNNER_TEMP/notes.md"
-          gh release create v0.2.0-alpha.1 --target "$GITHUB_SHA" --draft --prerelease \
-            --title "v0.2.0-alpha.1 — Native Android Foundation" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create v0.2.0-alpha.2 --target "$GITHUB_SHA" --draft --prerelease \
+            --title "v0.2.0-alpha.2 — Local Kotlin Builds" --notes-file "$RUNNER_TEMP/notes.md"
