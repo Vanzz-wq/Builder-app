@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · BuilderApp</title>
+  <link rel="icon" href="/assets/logo.svg">
+  <link rel="stylesheet" href="/frontend/style.css">
+  <script defer src="/frontend/status.js"></script>
+</head>
+<body>
+<header><nav>
+  <strong><img src="/assets/logo.svg" width="32" alt="">BuilderApp</strong>
+  <a href="https://github.com/Vanzz-wq/Builder-app/tree/main/docs">Docs ↗</a>
+  <a href="https://github.com/Vanzz-wq/Builder-app">GitHub ↗</a>
+</nav></header>
+<main>
+  <div class="title"><h1>Dashboard</h1><small>v0.1.0 Developer Preview</small></div>
+  <section class="hero">
+    <div>
+      <span>ANDROID • CLOUD BUILDS</span>
+      <h2>Build APKs from<br>your phone.</h2>
+      <p>Cloud compilation is in development. Explore the planned workflow and check the API below.</p>
+      <a class="action" href="#pipeline">Explore pipeline ↓</a>
+    </div>
+    <img src="/assets/stack.svg" alt="">
+  </section>
+  <section class="status">
+    <div><h2>API health</h2><code>GET /api/health</code></div>
+    <output>Checking…</output><button type="button">↻ Refresh</button>
+  </section>
+  <section id="pipeline">
+    <h2>Build pipeline</h2>
+    <ol>
+      <li><div>Import project<p>Submit Android source files.</p></div><small>Planned</small></li>
+      <li><div>Queue build<p>Wait for an available worker.</p></div><small>Planned</small></li>
+      <li><div>Compile APK<p>Run Gradle in isolation.</p></div><small>Planned</small></li>
+      <li><div>Download APK<p>Retrieve the temporary artifact.</p></div><small>Planned</small></li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>

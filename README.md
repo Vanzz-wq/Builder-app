@@ -1,88 +1,42 @@
+![BuilderApp — Mobile-first Android builds in the cloud](assets/banner.svg)
+
 # BuilderApp
 
-**Build Android applications from anywhere.**
+**0.1.0 Developer Preview** · [MIT](LICENSE) · [Roadmap](ROADMAP.md)
 
-![License](https://img.shields.io/badge/License-MIT-blue.svg)
-![Status](https://img.shields.io/badge/Status-In%20Development-orange)
-![Platform](https://img.shields.io/badge/Platform-Android-green)
-![Open Source](https://img.shields.io/badge/Open%20Source-Yes-brightgreen)
+BuilderApp aims to let developers request an Android build from a phone and download a debug APK without installing a local toolchain.
 
-## Overview
+**Available today** — A responsive dashboard serves a live API health check and a labeled walkthrough of the proposed build pipeline. Refresh checks the Node.js service again.
 
-BuilderApp is an open-source cloud-based Android
-build platform designed to make Android development
-accessible to everyone.
+**Planned** — Project submission, accounts, queueing, isolated Android builds and expiring downloads. This preview cannot compile an APK. Please keep source files and signing keys on your own device.
 
-Our goal is to allow developers to compile Android
-applications directly from their smartphones,
-without requiring expensive computers or complex
-local development environments.
+## Run locally
 
-## Our Mission
+Use Node.js 22 or 24 with npm. No Android SDK, credentials or cloud account are needed.
 
-We believe that access to development tools should
-not be limited by hardware or financial resources.
+```sh
+git clone https://github.com/Vanzz-wq/Builder-app.git
+cd Builder-app
+npm ci
+npm test
+npm start
+```
 
-BuilderApp aims to empower students, independent
-developers, and open-source contributors worldwide.
+Open [the dashboard](http://localhost:3000) or run `curl http://localhost:3000/api/health`. A healthy service returns HTTP 200 with `{"status":"ok","version":"0.1.0"}`. This checks only the web process.
 
-## Planned Features
+Set `PORT` in the environment to change the default. To use a file, copy `.env.example` to `.env` and run `node --env-file=.env server/index.js`.
 
-- Cloud-based APK and AAB compilation
-- Mobile-friendly build dashboard
-- GitHub repository integration
-- ZIP project upload
-- Gradle build support
-- Real-time build logs
-- Build history and artifact downloads
-- Secure and isolated build environments
-- Android SDK management
+### Docker
 
-## Cloud Infrastructure
+```sh
+docker build -t builderapp:0.1.0 .
+docker run --rm -p 127.0.0.1:3000:3000 builderapp:0.1.0
+```
 
-BuilderApp requires cloud infrastructure to run
-Android build workers, manage build queues,
-store temporary artifacts, and provide isolated
-compilation environments.
+## Why cloud infrastructure?
 
-Cloud sponsorship would help us develop, test,
-and operate the platform while keeping it
-accessible to the open-source community.
+A phone can submit a request over a low-bandwidth connection once repository import exists. A remote worker can keep the Android SDK close to the CPU, memory and disk needed by Gradle. A queue can limit concurrent work, and short-lived storage can let a phone reconnect after compilation.
 
-## Roadmap
+BuilderApp is seeking open-source cloud sponsorship to prototype this infrastructure with controlled sample projects. The first experiments would measure build time, peak memory, disk usage and cleanup costs before considering public workloads.
 
-- [ ] Core build engine
-- [ ] Android SDK integration
-- [ ] Project upload system
-- [ ] Build queue management
-- [ ] Web dashboard
-- [ ] GitHub integration
-- [ ] Public beta release
-- [ ] Stable release
-
-## Project Status
-
-BuilderApp is currently in early development.
-
-Contributions, feedback, and suggestions
-are welcome.
-
-## Contributing
-
-We welcome contributions from developers
-of all experience levels.
-
-Feel free to open an issue or submit
-a pull request.
-
-## License
-
-This project is licensed under the MIT License.
-
-## Maintainer
-
-Developed and maintained by Vanzz-wq.
-
----
-
-Built for developers, by developers.
+Read the [architecture and isolation plan](docs/architecture.md), [contribution guide](CONTRIBUTING.md), [security policy](SECURITY.md) and [changelog](CHANGELOG.md).

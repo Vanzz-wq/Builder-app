@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320">
+ <defs><linearGradient id="bg"><stop stop-color="#080d10"/><stop offset="1" stop-color="#10392e"/></linearGradient></defs>
+ <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+ <g font-family="Arial,sans-serif" fill="#f0fff8">
+  <text x="64" y="78" font-family="monospace" font-size="20" fill="#51ebb0">0.1.0  /  DEVELOPER PREVIEW</text>
+  <text x="166" y="182" font-size="92" font-weight="bold" letter-spacing="-4">BuilderApp</text>
+  <text x="64" y="250" font-size="31">Mobile-first Android builds in the cloud</text>
+ </g>
+<svg x="60" y="108" width="84" height="84" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <path fill="#47efad" d="M4 13 24 2l20 11-20 11z"/>
+  <path fill="#19cb88" d="m4 19 20 11 20-11v8L24 38 4 27z"/>
+  <path fill="#099d70" d="m4 33 20 11 20-11-20 15z"/>
+</svg>
+<svg x="720" y="10" width="460" height="300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 270">
+ <defs>
+  <linearGradient id="side"><stop stop-color="#10654f"/><stop offset=".5" stop-color="#19bf87"/><stop offset=".51" stop-color="#098459"/><stop offset="1" stop-color="#054433"/></linearGradient>
+  <linearGradient id="top" x2="1" y2="1"><stop stop-color="#52ffbb"/><stop offset="1" stop-color="#0db97c"/></linearGradient>
+  <g id="layer" stroke="#4fffb6" stroke-linejoin="round">
+   <path fill="url(#side)" d="M98 103v17q0 5 9 10l92 46q11 5 22 0l92-46q9-5 9-10v-17Z"/>
+   <path fill="#0b382d" d="M107 94l92-46q11-5 22 0l92 46q18 9 0 18l-92 46q-11 5-22 0l-92-46q-18-9 0-18Z"/>
+  </g>
+ </defs>
+ <g stroke="#20ce8c" fill="none" opacity=".55">
+  <path d="m0 92 68 34v42l142 71 142-71v-42l68-34M0 207l100-50m220 0 100 50M44 40l62 31h48m112 0h48l62-31M210 239v31"/>
+  <g fill="#4fffb6"><circle cx="68" cy="126" r="4"/><circle cx="352" cy="126" r="4"/><circle cx="210" cy="239" r="4"/></g>
+ </g>
+ <use href="#layer" y="54" opacity=".55"/><use href="#layer" y="27"/><use href="#layer"/>
+ <path fill="url(#top)" d="m107 94 92-46q11-5 22 0l92 46q18 9 0 18l-92 46q-11 5-22 0l-92-46q-18-9 0-18Z"/>
+ <g transform="translate(210 105) matrix(.87 .43 -1 .5 0 0)" fill="#043929">
+  <path d="M-48 18a48 48 0 0 1 96 0Z"/>
+  <path stroke="#043929" stroke-width="4" stroke-linecap="round" d="m-24-20-10-17m58 17 10-17"/>
+  <g fill="#49efaa"><circle cx="-22" cy="-2" r="4"/><circle cx="22" cy="-2" r="4"/></g>
+ </g>
+</svg>
+</svg>
