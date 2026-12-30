@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.2.0-alpha.2 — Local Kotlin Builds (unreleased)
+## v0.2.0-alpha.2 — Local Kotlin Builds
 
 - Added the Pocket Kotlin Gradle project and offline Termux worker.
 - Added template validation, explicit local handoff, diagnostics, bounded compiler output and separate debug signing.
