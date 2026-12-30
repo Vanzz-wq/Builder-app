@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="348" viewBox="0 0 840 348" font-family="Arial,sans-serif" fill="#eefaf6">
+
+<rect width="100%" height="100%" rx="18" fill="#071210"/>
+<g transform="translate(28 40)">
+<text fill="#69efb8" font-size="23" font-family="monospace">PREVIEW</text>
+<g transform="translate(0 24)">
+<rect width="224" height="80" rx="13" fill="#102620" stroke="#43bc8c" stroke-dasharray="none"/>
+<text x="112" y="49" font-size="27" text-anchor="middle">Browser</text>
+<path d="M234 40h34m-10-9 10 9-10 9" fill="none" stroke="#76e7bb" stroke-width="3"/></g>
+<g transform="translate(280 24)">
+<rect width="224" height="80" rx="13" fill="#102620" stroke="#43bc8c" stroke-dasharray="none"/>
+<text x="112" y="49" font-size="27" text-anchor="middle">Node.js</text>
+<path d="M234 40h34m-10-9 10 9-10 9" fill="none" stroke="#76e7bb" stroke-width="3"/></g>
+<g transform="translate(560 24)">
+<rect width="224" height="80" rx="13" fill="#102620" stroke="#43bc8c" stroke-dasharray="none"/>
+<text x="112" y="49" font-size="27" text-anchor="middle">Health JSON</text>
+</g></g>
+<g transform="translate(28 201)">
+<text fill="#69efb8" font-size="23" font-family="monospace">PLANNED</text>
+<g transform="translate(0 24)">
+<rect width="224" height="80" rx="13" fill="#102620" stroke="#43bc8c" stroke-dasharray="6 5"/>
+<text x="112" y="49" font-size="27" text-anchor="middle">Job queue</text>
+<path d="M234 40h34m-10-9 10 9-10 9" fill="none" stroke="#76e7bb" stroke-width="3"/></g>
+<g transform="translate(280 24)">
+<rect width="224" height="80" rx="13" fill="#102620" stroke="#43bc8c" stroke-dasharray="6 5"/>
+<text x="112" y="49" font-size="27" text-anchor="middle">SDK worker</text>
+<path d="M234 40h34m-10-9 10 9-10 9" fill="none" stroke="#76e7bb" stroke-width="3"/></g>
+<g transform="translate(560 24)">
+<rect width="224" height="80" rx="13" fill="#102620" stroke="#43bc8c" stroke-dasharray="6 5"/>
+<text x="112" y="49" font-size="27" text-anchor="middle">APK storage</text>
+</g></g>
+</svg>
