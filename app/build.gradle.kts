@@ -5,6 +5,14 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val samples by tasks.registering(Sync::class) {
+    from("../sample-projects") {
+        include("hello/main.builder", "pocket/src/**", "pocket/build.gradle",
+            "pocket/settings.gradle", "pocket/gradle/verification-metadata.xml")
+    }
+    into(layout.buildDirectory.dir("sampleAssets"))
+}
+
 android {
     namespace = "dev.builderapp"
     compileSdk = 35
@@ -12,15 +20,15 @@ android {
         applicationId = "dev.builderapp"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0-alpha.1"
+        versionCode = 3
+        versionName = "0.2.0-alpha.2"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
-    sourceSets["main"].assets.srcDir("../sample-projects")
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("sampleAssets"))
     packaging.resources.excludes += setOf("META-INF/DEPENDENCIES", "META-INF/INDEX.LIST")
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
@@ -42,3 +50,4 @@ dependencies {
     implementation(libs.document)
     testImplementation(libs.junit)
 }
+tasks.named("preBuild") { dependsOn(samples) }

@@ -16,14 +16,14 @@
 <text x="112" y="49" font-size="27" text-anchor="middle">Room</text>
 </g></g>
 <g transform="translate(28 201)">
-<text fill="#69efb8" font-size="23" font-family="monospace">HELLO SAMPLE</text>
+<text fill="#69efb8" font-size="23" font-family="monospace">POCKET SAMPLE</text>
 <g transform="translate(0 24)">
 <rect width="224" height="80" rx="13" fill="#102620" stroke="#43bc8c" stroke-dasharray="none"/>
-<text x="112" y="49" font-size="27" text-anchor="middle">Local source</text>
+<text x="112" y="49" font-size="27" text-anchor="middle">Kotlin file</text>
 <path d="M234 40h34m-10-9 10 9-10 9" fill="none" stroke="#76e7bb" stroke-width="3"/></g>
 <g transform="translate(280 24)">
 <rect width="224" height="80" rx="13" fill="#102620" stroke="#43bc8c" stroke-dasharray="none"/>
-<text x="112" y="49" font-size="27" text-anchor="middle">DEX + XML</text>
+<text x="112" y="49" font-size="27" text-anchor="middle">Termux Gradle</text>
 <path d="M234 40h34m-10-9 10 9-10 9" fill="none" stroke="#76e7bb" stroke-width="3"/></g>
 <g transform="translate(560 24)">
 <rect width="224" height="80" rx="13" fill="#102620" stroke="#43bc8c" stroke-dasharray="none"/>

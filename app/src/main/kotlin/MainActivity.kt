@@ -101,7 +101,7 @@ fun StudioApp(vm: Studio) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Image(painterResource(R.drawable.launcher), null, Modifier.size(40.dp))
                                 Text("BuilderApp", Modifier.padding(12.dp), style = MaterialTheme.typography.titleLarge)
-                                Text("α 01", color = colors.primary, fontFamily = FontFamily.Monospace)
+                                Text("α 02", color = colors.primary, fontFamily = FontFamily.Monospace)
                             }
                             if (!wide && !onboarding) Row(Modifier.horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)) { navigation() }

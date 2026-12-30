@@ -9,6 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import dev.builderapp.engine.compileSample
+import dev.builderapp.engine.Pocket
 import dev.builderapp.io.*
 import dev.builderapp.tools.Toolchain
 import java.io.File
@@ -149,6 +150,64 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
             progress.value = it
         }
         verified.value = tools.verified()
+    }
+
+    fun exportPocket(uri: Uri) = work {
+        val stream = requireNotNull(app.contentResolver.openOutputStream(uri, "wt"))
+        java.util.zip.ZipOutputStream(stream.buffered()).use { zip ->
+            for (file in Pocket.fixed + Pocket.SOURCE) {
+                zip.putNextEntry(java.util.zip.ZipEntry(file))
+                app.assets.open("pocket/$file").use { it.copyTo(zip) }
+                zip.closeEntry()
+            }
+        }
+    }
+
+    fun diagnose(uri: Uri) = work {
+        message.value = TermuxBridge(app, uri).diagnostics()
+    }
+
+    fun buildPocket(uri: Uri, module: Module) = work {
+        val project = requireNotNull(selected.value)
+        check(module in modules.value)
+        val id = UUID.randomUUID().toString()
+        val output = apk(id)
+        output.parentFile!!.mkdirs()
+        val start = SystemClock.elapsedRealtime()
+        started.value = start
+        val title = "Pocket · " + project.name + " / " + module.path
+        var transcript = title
+        var complete = false
+        try {
+            check(app.device().pocketBlocker(false) == null) {
+                "Requires ARM64, 1 GiB free storage and 1.5 GiB available RAM."
+            }
+            val source = Pocket.source(root(project).resolve(module.path)) { name ->
+                app.assets.open("pocket/$name").use { it.readBytes() }
+            }
+            withTimeout(660000) {
+                TermuxBridge(app, uri).compile(source, output) { update ->
+                    transcript = "$title\n$update"
+                    message.value = transcript.takeLast(1600)
+                }
+            }
+            complete = true
+        } catch (e: Exception) {
+            transcript += "\n" + when (e) {
+                is TimeoutCancellationException -> "Worker timed out. Check Termux for Android process termination."
+                is CancellationException -> "Cancelled"
+                else -> e.toString()
+            }
+        } catch (e: LinkageError) {
+            transcript += "\nUnsupported runtime: $e"
+        } finally {
+            if (!complete) output.delete()
+            message.value = transcript.takeLast(1600)
+            withContext(NonCancellable) {
+                library.record(Run(id, System.currentTimeMillis(), SystemClock.elapsedRealtime() - start,
+                    transcript, complete))
+            }
+        }
     }
 
     fun build(release: Boolean, reserve: Int, literal: String) = work {

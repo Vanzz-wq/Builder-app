@@ -8,3 +8,4 @@ local.properties
 *.keystore
 *.log
 *.iml
+__pycache__/

@@ -1,4 +1,7 @@
 import dev.builderapp.engine.compileSample
+import dev.builderapp.engine.Pocket
+import dev.builderapp.engine.signDebug
+import java.security.MessageDigest
 import org.junit.Test
 import org.junit.Assert.*
 import java.io.File
@@ -18,6 +21,13 @@ class SampleTest {
         val pass = "temporary".toCharArray()
         store.inputStream().use { keys.load(it, pass) }
         val key = keys.getEntry("test", KeyStore.PasswordProtection(pass)) as KeyStore.PrivateKeyEntry
+        System.getProperty("pocketApk")?.let { path ->
+            val input = File(path)
+            val hash = MessageDigest.getInstance("SHA-256").digest(input.readBytes())
+                .joinToString("") { "%02x".format(it) }
+            Pocket.verify(input, hash)
+            signDebug(input, File(dir, "pocket.apk"), key) {}
+        }
         val apk = File(dir, "hello.apk")
         val source = File("../../sample-projects/hello/main.builder").readText()
         compileSample(source, apk, key) {}

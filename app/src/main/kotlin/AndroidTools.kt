@@ -14,8 +14,7 @@ fun Context.device(): Device {
     return Device(Build.SUPPORTED_ABIS.first(), Build.VERSION.SDK_INT, android.os.StatFs(filesDir.path).availableBytes, info.availMem)
 }
 
-fun sampleKey(): KeyStore.PrivateKeyEntry {
-    val alias = "builderapp-sample"
+fun sampleKey(alias: String = "builderapp-sample"): KeyStore.PrivateKeyEntry {
     val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
     if (!store.containsAlias(alias)) {
         val spec = KeyGenParameterSpec.Builder(alias, PURPOSE_SIGN or PURPOSE_VERIFY)

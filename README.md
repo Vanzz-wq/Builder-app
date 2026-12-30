@@ -15,14 +15,14 @@
 
 BuilderApp is a native Kotlin Android app for working with local Android projects. The goal is to compile APKs on a phone without uploading source code.
 
-**[v0.2.0-alpha.1 — Native Android Foundation](RELEASE_NOTES.md)** is a source preview. You can import and inspect projects. **Imported Gradle projects cannot be built yet.** A small experimental compiler targets the bundled Hello sample. Physical Android verification is pending. The release badge reflects published GitHub releases only.
+**[v0.2.0-alpha.2 — Local Kotlin Builds](RELEASE_NOTES.md)** is an experimental source preview. **Pocket** is the first supported imported Gradle project. It compiles a real Kotlin activity with a fixed build recipe in Termux and returns the unsigned APK to BuilderApp for signing. **The pipeline has passed host tests. No physical Android build has been verified.** Other Gradle and Android Gradle Plugin projects remain inspection-only.
 
-[Build from source](#build-builderapp) · [Engine design](docs/architecture.md) · [Privacy](PRIVACY.md) · [Roadmap](ROADMAP.md)
+[Physical phone setup](docs/device-testing.md) · [Build from source](#build-builderapp) · [Engine design](docs/architecture.md) · [Privacy](PRIVACY.md)
 
 ## Working locally
 
 - **Project library** — Copy a ZIP or folder through Android’s system picker. Inspect likely modules, literal package names and common variants. Rename the local entry, export a ZIP or delete the copy.
-- **Build workspace** — Edit the Hello text, check compatibility, start a debug attempt and inspect stages and elapsed time. History offers export, sharing or Android installation for verified outputs.
+- **Build workspace** — Check the local worker, start a Pocket debug build and inspect Gradle output and elapsed time. History offers export, sharing or Android installation for verified outputs.
 - **Device controls** — Check ABI, Android version, available RAM and storage. Set a disk reserve, offline mode, theme and language. English and Indonesian are included.
 - **Private by default** — No account, analytics, ads, remote builds or project sync. App backup is disabled. A user-selected export or recipient can move a copy outside app storage.
 
@@ -44,7 +44,17 @@ Windows users can use `gradlew.bat assembleDebug`. The debug APK is written to *
 
 First-time setup and uncached build dependencies require internet access. After caching, try `./gradlew --offline assembleDebug`. Run `./gradlew test lintDebug` for host checks. Building BuilderApp itself does not establish on-device compilation support.
 
-## Local compiler experiment
+## Compile Kotlin locally
+
+1. Follow the [ARM64 testing guide](docs/device-testing.md) to provision Termux, SDK 35 and the verified dependencies. Only setup needs a connection.
+2. Start the local worker, then choose **Tools → Check worker** and select **Termux → BuilderApp**.
+3. In **Projects**, save the Pocket sample ZIP. Optionally edit [MainActivity.kt](sample-projects/pocket/src/main/kotlin/MainActivity.kt), leaving the rest of the project intact. Import the ZIP or folder.
+4. Choose **Details → Debug APK → Build with Termux**. Confirm the transfer of this single source file to Termux on your device. Select the worker folder again.
+5. Open **History** for the real compiler log, errors or verified APK. Inspect all code before installing.
+
+The worker uses a reviewed Gradle recipe with Kotlin 2.1.20, Android resource linking, D8 and alignment. Imported scripts, wrappers and plugins are never executed. See the [actual host build log](docs/host-build.txt) for the compiler error and success paths.
+
+## Built-in Hello experiment
 
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="assets/pipeline.svg">
@@ -56,23 +66,23 @@ On an ARM64 device, choose **Try Hello**, enter optional text, keep **Debug APK*
 | Component | Compatibility in this alpha |
 | --- | --- |
 | Android | Minimum API 26, target 35. ARM64 only for the sample. Physical coverage pending. |
-| Resources | At least 128 MiB available RAM and the selected free-space reserve (64 MiB by default) for sample admission. These thresholds are provisional. |
+| Resources | Pocket requires 1.5 GiB available RAM and 1 GiB free storage. Hello requires 128 MiB available RAM and the selected disk reserve. |
 | dexlib2 and binary XML | Embedded code generation for Hello only |
 | Signing and alignment | Android Keystore and apksig v2 path pending device tests. Host checks use zipalign. |
-| D8 / R8 | Optional checksummed JAR cache only. Disable offline mode and request the download under Tools. |
-| OpenJDK, Gradle, Kotlin compiler | No supported isolated runtime on stock Android in this version |
-| SDK platforms and AAPT2 | No redistributed SDK or verified Bionic toolchain |
-| Imported builds and release signing | Blocked, including when online |
+| D8 / R8 | Pocket resolves D8 8.9.35 during setup. The optional Tools cache is independent. |
+| OpenJDK, Gradle, Kotlin compiler | Termux OpenJDK 21 and Gradle with a pinned JVM compiler. Device validation pending. |
+| SDK platforms and AAPT2 | User-supplied SDK 35 and Termux ARM64 AAPT2 and zipalign |
+| Imported builds and release signing | Pocket debug only. No release signing. |
 
 ## Architecture
 
-![Compose connects to a ViewModel and Room. The Hello path produces a private APK from local source.](assets/architecture.svg)
+![Compose connects to a ViewModel and Room. The Pocket path produces a private APK from local source.](assets/architecture.svg)
 
 Compose and Material 3 render state from a Kotlin ViewModel, coroutines and Flow. Room stores project metadata and attempts. DataStore persists preferences. Separate Kotlin modules handle compatibility, bounded storage, tool downloads and compilation. See [architecture and distribution research](docs/architecture.md) and the [verification procedure](docs/verification.md).
 
 ## Next steps
 
-The next milestones are ARM64 validation, a sandboxed Android toolchain experiment and a trusted Gradle fixture. [Roadmap](ROADMAP.md) lists the gates before accepting executable projects.
+The next milestones are ARM64 validation, stronger isolation and broader Gradle support. [Roadmap](ROADMAP.md) lists the gates before accepting executable projects.
 
 Read [Contributing](CONTRIBUTING.md) for host and device checks and [Security](SECURITY.md) for private reporting. Never post private source or signing keys.
 

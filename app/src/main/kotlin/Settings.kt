@@ -11,12 +11,18 @@ fun Tools(vm: Studio, online: Boolean) {
     val tools = vm.tools
     Panel(tr("Included","Bawaan")) {
         Text("dexlib2 2.5.2  ·  apksig 8.9.2")
-        Text(status(Blocker.NO_SANDBOX))
+
+    }
+    val check = picker(android.content.Intent.ACTION_OPEN_DOCUMENT_TREE, null, localOnly = false) { vm.diagnose(it) }
+    Panel("Pocket · Termux") {
+        Text(tr("ARM64 · 1 GiB free · 1.5 GiB available RAM. Start worker.py serve, then choose the BuilderApp folder in Termux.",
+            "ARM64 · 1 GiB ruang kosong · 1,5 GiB RAM tersedia. Jalankan worker.py serve, lalu pilih folder BuilderApp di Termux."))
+        OutlinedButton({ check("") }, enabled = !busy) { Text(tr("Check worker", "Periksa pekerja")) }
     }
     Panel("D8 / R8  ·  ${tools.version}") {
         Text(tr("Optional cache only. This JAR cannot enable Gradle builds. Downloads directly from Google Maven.",
             "Hanya cache opsional. JAR ini tidak mengaktifkan Gradle. Unduh langsung dari Google Maven."))
-        Text("${tools.file.length()} / ${tools.size} B · Apache 2.0")
+        Text("${tools.file.length()} / ${tools.size} B · BSD-3-Clause")
         Text("SHA-256  " + tools.digest)
         if (verified != null) Text(if (verified == true) tr("Verified","Terverifikasi") else tr("Missing or invalid","Tidak ada atau rusak"))
         if (!online) Text(tr("Disable offline mode in Settings to download.", "Nonaktifkan mode luring di Setelan untuk mengunduh."))
@@ -68,7 +74,7 @@ fun Settings(vm: Studio, online: Boolean, reserve: Int, theme: String?, language
     }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     Panel(tr("Open-source licenses","Lisensi sumber terbuka")) {
-        Text("BuilderApp · MIT\nKotlin, AndroidX, R8, apksig · Apache 2.0\ndexlib2 · BSD")
+        Text("BuilderApp · MIT\nKotlin, AndroidX, apksig · Apache 2.0\ndexlib2 · BSD\nR8 · BSD-3-Clause + LICENSE")
         listOf("MIT", "Apache", "dexlib2").forEach { file ->
             var expanded by remember { mutableStateOf(false) }
             TextButton({ expanded = !expanded }) { Text(file) }

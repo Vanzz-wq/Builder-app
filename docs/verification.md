@@ -25,3 +25,25 @@ The host fixture's package is `dev.builderapp.hello`. The launcher should be `de
 No physical-device result is recorded for this alpha. Follow the [device checklist](../CONTRIBUTING.md#device-checklist). Keep a separate record for each phone with the commit, OEM, Android API, primary ABI, free memory, free space, offline setting, exact input and observed result.
 
 A passing on-device experiment requires an APK produced by **the installed BuilderApp** in airplane mode, a verified signature, a successful system install and a visible, newly chosen text literal. Change the text and repeat to check signing continuity. Installing the host fixture cannot satisfy this gate. Remove any host fixture first because its test certificate differs.
+
+## Pocket host integration
+
+Use JDK 17, Gradle 8.11.1, Python 3.10+ and SDK Build Tools 35.0.0. Run from the repository root. Gradle resolves only the pinned worker dependencies during the first command that calls it. BuilderApp itself must already have its dependencies cached for the offline step.
+
+```sh
+export BUILDER_ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+./gradlew -p sample-projects/pocket resolveTools
+./gradlew -p sample-projects/pocket --offline assembleDebug
+python3 tools/termux/test_worker.py
+./gradlew --offline -PpocketApk=sample-projects/pocket/build/unsigned.apk clean test lintDebug assembleDebug
+file=core/buildengine/build/sample/pocket.apk
+apksigner verify --verbose "$file"
+zipalign -c -v 4 "$file"
+aapt dump badging "$file"
+dexdump -d "$file" | grep 'Compiled from Kotlin'
+```
+
+The Python harness invokes the actual worker build function and requires the Gradle executable on PATH. It compiles valid and invalid input using temporary directories. The [captured output](host-build.txt) shows both cases. The Gradle test property feeds the host-built unsigned Pocket APK through the same Kotlin structure checks, signing and signature verification code used by BuilderApp with a disposable test key.
+
+These tests exclude the Android-only preflight, document-provider grants, Keystore, installation and actual device execution. Follow the [physical device guide](device-testing.md) to exercise those boundaries. Do not count a Linux build as a phone result.
