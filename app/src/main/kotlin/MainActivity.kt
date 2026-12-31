@@ -12,7 +12,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -32,7 +33,7 @@ enum class Page(val icon: Glyph, val en: String, val id: String) {
     Home(Glyph.Home, "Home", "Beranda"), Projects(Glyph.Folder, "Projects", "Proyek"),
     Build(Glyph.Build, "Build", "Build"), Tools(Glyph.Box, "Tools", "Alat"),
     Settings(Glyph.Settings, "Settings", "Setelan"),
-    Project(Glyph.Folder, "Project", "Proyek"), History(Glyph.History, "History", "Riwayat"),
+    Project(Glyph.Folder, "Project", "Proyek"), Files(Glyph.Code, "Files", "Berkas"), History(Glyph.History, "History", "Riwayat"),
     Result(Glyph.Box, "Build details", "Detail kompilasi"), Console(Glyph.Console, "Console", "Konsol"),
     Setup(Glyph.Device, "Setup", "Persiapan"), Privacy(Glyph.Lock, "Privacy", "Privasi"),
     Intro(Glyph.Info, "BuilderApp", "BuilderApp");
@@ -40,35 +41,6 @@ enum class Page(val icon: Glyph, val en: String, val id: String) {
     @Composable fun title() = tr(en, id)
 }
 private val tabs = Page.entries.take(5)
-
-@Composable private fun Navigation(current: Page, rail: Boolean, go: (Page) -> Unit) {
-    if (rail) NavigationRail(containerColor = ink.surface) {
-        tabs.forEach { tab ->
-            val active = tab == current
-            val scale by animateFloatAsState(if (active) 1.1f else 1f, tween(180), label = "tab")
-            val icon: @Composable () -> Unit = {
-                Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) {
-                    Mark(tab.icon, color = if (active) ink.primary else ink.onSurfaceVariant)
-                }
-            }
-            val label: @Composable () -> Unit = {
-                Text(tab.title(), style = type.labelSmall, color = if (active) ink.primary else ink.onSurfaceVariant)
-            }
-            NavigationRailItem(active, { go(tab) }, icon, label = label)
-        }
-    }
-    else NavigationBar(containerColor = ink.surface, windowInsets = WindowInsets(0)) {
-        tabs.forEach { tab ->
-            val active = tab == current
-            val scale by animateFloatAsState(if (active) 1.1f else 1f, tween(180), label = "tab")
-            NavigationBarItem(active, { go(tab) }, {
-                Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) {
-                    Mark(tab.icon, color = if (active) ink.primary else ink.onSurfaceVariant)
-                }
-            }, label = { Text(tab.title(), style = type.labelSmall, color = if (active) ink.primary else ink.onSurfaceVariant) })
-        }
-    }
-}
 
 @Composable fun StudioApp(vm: Studio) {
     val prefs by vm.settings.collectAsStateWithLifecycle(null)
@@ -89,8 +61,10 @@ private val tabs = Page.entries.take(5)
         val bars = if (dark) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0x66000000)
         activity?.enableEdgeToEdge(bars, bars)
     }
-    CompositionLocalProvider(LocalIndonesian provides id) {
-        MaterialTheme(if (dark) night else day, typography = fonts) {
+    val quality = pref("glass") ?: "Auto"
+    val still = pref("motion") == "off"
+    CompositionLocalProvider(LocalIndonesian provides id, LocalGlass provides quality, LocalStill provides still) {
+        MaterialTheme(if (dark) night else day, typography = fonts, shapes = Shapes(small = RoundedCornerShape(14.dp), medium = RoundedCornerShape(18.dp), large = RoundedCornerShape(22.dp))) {
             val device by vm.hardware.collectAsStateWithLifecycle()
             val projects by vm.projects.collectAsStateWithLifecycle(emptyList())
             val history by vm.history.collectAsStateWithLifecycle(emptyList())
@@ -128,9 +102,11 @@ private val tabs = Page.entries.take(5)
                 BoxWithConstraints(Modifier.safeDrawingPadding().imePadding()) {
                     val wide = maxWidth >= 720.dp
                     val tab = stack.lastOrNull { it in tabs } ?: Page.Home
-                    Row {
-                        if (wide && !full) Navigation(tab, true, go)
-                        Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    val layer = rememberGraphicsLayer()
+                    val capture = remember(layer) { Backdrop(layer) }.takeIf { canSample() && !full }
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                        val base = Modifier.fillMaxSize()
+                        Column((capture?.record(base) ?: base).atmosphere(), horizontalAlignment = Alignment.CenterHorizontally) {
                             Column(Modifier.weight(1f).widthIn(max = 800.dp).fillMaxWidth()
                                 .padding(horizontal = if (wide) 32.dp else 18.dp)) {
                                 Row(Modifier.fillMaxWidth().heightIn(min = 66.dp),
@@ -143,7 +119,7 @@ private val tabs = Page.entries.take(5)
                                         modifier = Modifier.weight(1f))
                                     if (page == Page.Home) {
                                         Spacer(Modifier.width(10.dp))
-                                        Hint("Alpha 3")
+                                        Surface(shape = MaterialTheme.shapes.medium, color = ink.onSurface.copy(.07f)) { Box(Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) { Hint("Alpha 3") } }
                                     }
                                     if (page == Page.Home || page == Page.Build)
                                         IconButton({ go(Page.History) }) { Mark(Glyph.History, Page.History.title()) }
@@ -154,11 +130,12 @@ private val tabs = Page.entries.take(5)
                                     IconButton({ vm.message.value = "" }) { Mark(Glyph.Close, tr("Dismiss","Tutup")) }
                                 }
                                 AnimatedContent(page, Modifier.weight(1f), transitionSpec = {
-                                    (fadeIn(tween(200)) + slideInVertically(tween(200)) { it / 40 }) togetherWith fadeOut(tween(150))
+                                    if (still) EnterTransition.None togetherWith ExitTransition.None else (fadeIn(tween(200)) + slideInVertically(tween(200)) { it / 40 }) togetherWith fadeOut(tween(150))
                                 }, label = "screen") { screen ->
                                     state.SaveableStateProvider(screen.name) {
                                         when (screen) {
                                             Page.Projects -> Projects(vm, projects, go)
+                                            Page.Files -> Files(vm)
                                             Page.History -> History(vm, history, detail)
                                             Page.Console -> Console(vm, run)
                                             else -> Stack {
@@ -179,8 +156,8 @@ private val tabs = Page.entries.take(5)
                                     }
                                 }
                             }
-                            if (!wide && !full) Navigation(tab, false, go)
                         }
+                        if (!full) LiquidDock(tab, capture, Modifier.align(Alignment.BottomCenter), go)
                     }
                 }
             }

@@ -43,11 +43,11 @@ fun ImportActions(vm: Studio, go: (Page) -> Unit) {
         Box(Modifier.weight(1f)) {
             Primary(tr("Import project","Impor proyek"), Glyph.Import, !busy) { dialog = 1 }
         }
-        OutlinedIconButton({ dialog = 2 }, Modifier.size(50.dp), enabled = !busy, shape = MaterialTheme.shapes.medium) {
+        OutlinedIconButton({ dialog = 2 }, Modifier.size(50.dp), enabled = !busy, border = edge(), colors = IconButtonDefaults.outlinedIconButtonColors(containerColor = ink.onSurface.copy(.09f))) {
             Mark(Glyph.Plus, tr("New project","Proyek baru"))
         }
     }
-    if (dialog != 0) AlertDialog({ dialog = 0 }, title = {
+    if (dialog != 0) GlassDialog({ dialog = 0 }, title = {
         Text(if (dialog == 1) tr("Import project","Impor proyek") else tr("New project","Proyek baru"), style = type.titleMedium)
     }, text = {
         Column {
@@ -82,7 +82,7 @@ fun ImportActions(vm: Studio, go: (Page) -> Unit) {
         val matches = projects.filter { it.name.contains(query, true) }
         if (alpha) matches.sortedBy { it.name.lowercase() } else matches
     }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(top = 8.dp, bottom = 104.dp)) {
         item {
             ImportActions(vm, go)
             Spacer(Modifier.height(16.dp))
@@ -131,6 +131,7 @@ fun ImportActions(vm: Studio, go: (Page) -> Unit) {
     else Hint(status(Blocker.NO_SANDBOX), amber)
     Section(tr("Manage","Kelola"))
     Group {
+        Entry(Glyph.Folder, Page.Files.title(), action = { go(Page.Files) })
         Entry(Glyph.Settings, tr("Rename","Ubah nama"), action = { dialog = "rename" })
         Entry(Glyph.Box, tr("Export ZIP","Ekspor ZIP"), tr("Includes all copied files","Termasuk semua berkas salinan"),
             { save("project.zip") })
@@ -138,7 +139,7 @@ fun ImportActions(vm: Studio, go: (Page) -> Unit) {
     }
     if (dialog.isNotEmpty()) {
         val rename = dialog == "rename"
-        AlertDialog({ dialog = "" }, title = {
+        GlassDialog({ dialog = "" }, title = {
             Text(if (rename) tr("Rename","Ubah nama") else tr("Delete local copy?","Hapus salinan lokal?"), style = type.titleMedium)
         }, text = {
             if (rename) OutlinedTextField(name, { name = it.take(80) }, singleLine = true) else Text(p.name)

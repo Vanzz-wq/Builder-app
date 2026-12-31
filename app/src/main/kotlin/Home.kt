@@ -4,6 +4,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -24,20 +26,21 @@ fun Home(vm: Studio, device: Device, projects: List<Project>, history: List<Run>
     val usage by vm.usage.collectAsState()
     val reason = device.blocker(false, false, reserve)
     Group {
-        Entry(Glyph.Device, tr("Local environment","Lingkungan lokal"),
-            if (reason == null) tr("Hello ready · Pocket needs Termux","Hello siap · Pocket perlu Termux") else status(reason),
-            { go(Page.Setup) }, if (reason == null) ink.primary else amber)
-        HorizontalDivider()
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Mark(Glyph.Disk, color = ink.onSurfaceVariant)
-            Hint(bytes(usage) + tr(" used"," digunakan") + if (device.free > 0)
+        Row(Modifier.fillMaxWidth().clickable { go(Page.Setup) }.padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(tr("Local environment","Lingkungan lokal"), style = type.titleMedium)
+                Hint(if (reason == null) tr("Hello ready · Pocket needs Termux","Hello siap · Pocket perlu Termux") else status(reason))
+                Hint(bytes(usage) + tr(" used"," digunakan") + if (device.free > 0)
                     " · " + bytes(device.free) + tr(" free"," tersedia") else "")
+            }
+            StackMark(Modifier.size(72.dp))
         }
     }
     ImportActions(vm, go)
     Section(tr("Recent projects","Proyek terbaru"), tr("See all","Lihat semua")) { go(Page.Projects) }
-    if (projects.isEmpty()) Entry(Glyph.Code, tr("Start with Hello","Mulai dengan Hello"),
-        tr("Built-in sample · No downloads","Contoh bawaan · Tanpa unduhan"), { if (!vm.busy.value) { vm.open(null); go(Page.Build) } })
+    if (projects.isEmpty()) Pane { Entry(Glyph.Code, tr("Start with Hello","Mulai dengan Hello"),
+        tr("Built-in sample · No downloads","Contoh bawaan · Tanpa unduhan"), { if (!vm.busy.value) { vm.open(null); go(Page.Build) } }) }
     else Group { projects.take(3).forEach { key(it.id) { ProjectRow(vm, it, go) } } }
     Section(tr("Latest activity","Aktivitas terbaru"), Page.History.title()) { go(Page.History) }
     if (history.isEmpty()) Hint(tr("Your first build will appear here.","Kompilasi pertama akan muncul di sini."))
@@ -63,7 +66,8 @@ fun Home(vm: Studio, device: Device, projects: List<Project>, history: List<Run>
     AnimatedContent(step, label = "welcome") { index ->
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Spacer(Modifier.height(20.dp))
-            Mark(listOf(Glyph.Device, Glyph.Lock, Glyph.Box)[index], color = ink.primary, size = 62)
+            if (index == 0) StackMark(Modifier.size(94.dp))
+            else Mark(if (index == 1) Glyph.Lock else Glyph.Box, color = ink.primary, size = 76)
             Text(listOf(tr("Build on your phone","Kompilasi di ponsel"),
                 tr("Your code stays local","Kode tetap lokal"), tr("Prepare your tools","Siapkan alat"))[index],
                 style = type.headlineSmall)

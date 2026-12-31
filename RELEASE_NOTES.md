@@ -8,13 +8,18 @@ Your device. Your code. Your builds.
 
 ## What changed
 
-- Navigate with five tabs on phones or a rail on tablets. Use the clock on Home or Build to open history.
+- Drag across four floating destinations or tap the separate Settings button. Use the clock on Home or Build to open history.
 - Create a local Pocket project, or search and sort imported projects. Review module compatibility before starting a build.
 - Follow observed compiler and signing stages. Search, copy or export timestamped logs from the console.
 - Open an attempt to check its duration, verification outcome and APK details. Inspect the checksum before exporting or sharing.
 - Follow the setup guide in English or Indonesian. Manage the optional R8 cache independently of the Termux worker.
+- Explore local project files and preview text without executing imported scripts.
+- Choose glass quality, reduce spring motion and read code in bundled JetBrains Mono.
 
 ## Interface
+
+![Floating navigation recording](assets/screens/dock.gif)
+
 
 ![Pocket configuration on the test host](assets/screens/build.png)
 
@@ -24,7 +29,7 @@ Captured from MainActivity with Robolectric native graphics. The host fails the 
 
 ## Install and test
 
-No signed alpha.3 package has been published. To test this revision, use JDK 17, SDK 35 and Build Tools 35.0.0. Run the following from the source root.
+For the signed release build, verify the APK against SHA256SUMS.txt, open it on the phone and follow the Android installer. The debug build below uses a different key. To test this revision, use JDK 17, SDK 35 and Build Tools 35.0.0. Run the following from the source root.
 
 ```sh
 ./gradlew test lint assembleDebug

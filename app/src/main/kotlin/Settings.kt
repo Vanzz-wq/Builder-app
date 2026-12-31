@@ -1,6 +1,7 @@
 package dev.builderapp
 
 import android.content.Intent
+import androidx.compose.ui.semantics.*
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -132,6 +133,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
         Choice(Glyph.Theme, tr("Appearance","Tampilan"), theme ?: "System",
             mapOf("System" to tr("System","Sistem"), "Light" to tr("Light","Terang"), "Dark" to tr("Dark","Gelap"))) { vm.set("theme", it) }
         HorizontalDivider()
+        Choice(Glyph.Box, tr("Glass quality","Kualitas kaca"), LocalGlass.current,
+            mapOf("Auto" to tr("Adaptive","Adaptif"), "Lite" to tr("Frosted","Buram"),
+                "Solid" to tr("Solid","Padat"))) { vm.set("glass", it) }
+        val motionLabel = tr("Reduce motion","Kurangi gerakan")
+        Entry(Glyph.Device, motionLabel) {
+            Switch(LocalStill.current, { vm.set("motion", if (it) "off" else "on") },
+                Modifier.semantics { contentDescription = motionLabel })
+        }
         Choice(Glyph.Language, tr("Language","Bahasa"), language ?: "Auto",
             mapOf("Auto" to tr("System","Sistem"), "EN" to "English", "ID" to "Bahasa Indonesia")) { vm.set("language", it) }
     }
@@ -161,8 +170,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
     Group {
         Entry(Glyph.Info, "BuilderApp · 0.2.0-alpha.3", tr("Replay introduction","Ulangi pengantar"), { go(Page.Intro) })
         Expand(Glyph.Code, tr("Open-source licenses","Lisensi sumber terbuka")) {
-            Hint("BuilderApp · MIT\nKotlin, AndroidX, apksig · Apache 2.0\ndexlib2 · BSD\nR8 · BSD-3-Clause")
-            listOf("MIT", "Apache", "dexlib2").forEach { file ->
+            Hint("Inter + JetBrains Mono · OFL 1.1\nBuilderApp · MIT\nKotlin, AndroidX, apksig · Apache 2.0\ndexlib2 · BSD\nR8 · BSD-3-Clause")
+            listOf("MIT", "Apache", "dexlib2", "inter", "jetbrainsmono").forEach { file ->
                 Expand(Glyph.Info, file) { Text(remember { ctx.assets.open("$file.txt").bufferedReader().use { it.readText() } }) }
             }
         }
@@ -172,7 +181,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable private fun Choice(icon: Glyph, title: String, value: String, options: Map<String,String>, select: (String) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     Entry(icon, title, options[value].orEmpty(), { open = true })
-    if (open) AlertDialog({ open = false }, title = { Text(title, style = type.titleMedium) }, text = {
+    if (open) GlassDialog({ open = false }, title = { Text(title, style = type.titleMedium) }, text = {
         Column {
             options.forEach { (key, label) ->
                 Entry(if (key == value) Glyph.Check else icon, label, action = { select(key); open = false }) {}

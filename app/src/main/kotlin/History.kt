@@ -4,6 +4,9 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
@@ -48,7 +51,7 @@ private val Run.cancelled get() = log.trimEnd().endsWith("Cancelled") || log.con
 }
 
 @Composable fun History(vm: Studio, history: List<Run>, detail: (Run) -> Unit) {
-    LazyColumn {
+    LazyColumn(contentPadding = PaddingValues(bottom = 104.dp)) {
         if (history.isEmpty()) item { Entry(Glyph.History, tr("No builds yet","Belum ada kompilasi")) }
         items(history, key = { it.id }) { run ->
             Column(Modifier.animateItem()) {
@@ -113,7 +116,7 @@ private val Run.cancelled get() = log.trimEnd().endsWith("Cancelled") || log.con
 
 @Composable private fun DeleteResult(vm: Studio, run: Run, dismiss: () -> Unit, done: () -> Unit) {
     val busy by vm.busy.collectAsStateWithLifecycle()
-    AlertDialog(dismiss, title = {
+    GlassDialog(dismiss, title = {
         Text(tr("Delete this build?","Hapus hasil ini?"), style = type.titleMedium)
     }, text = {
         Text(tr("This removes the log and any private APK. Your project stays intact.",
@@ -143,7 +146,7 @@ private val Run.cancelled get() = log.trimEnd().endsWith("Cancelled") || log.con
             TextButton({ export("build.log") }, enabled = !vm.busy.collectAsStateWithLifecycle().value) { Text(tr("Export","Ekspor")) }
             FilterChip(follow, { follow = !follow }, { Text(tr("Auto-scroll","Gulir otomatis")) })
         }
-        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(vertical = 12.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(vertical = 8.dp).clip(MaterialTheme.shapes.medium).background(ink.background.copy(.83f)).border(edge(), MaterialTheme.shapes.medium), state = list, contentPadding = PaddingValues(14.dp)) {
             items(lines) { line ->
                 val color = when {
                     "App error:" in line -> ink.error
