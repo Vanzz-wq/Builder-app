@@ -43,8 +43,10 @@ jobs:
         run: |
           java -version
           javac -version
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
           tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -d "$tools" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
           test -r "$ANDROID_HOME/platforms/android-35/android.jar"
           for tool in aapt aapt2 zipalign apksigner; do test -x "$tools/$tool"; done
           echo "$tools" >> "$GITHUB_PATH"
