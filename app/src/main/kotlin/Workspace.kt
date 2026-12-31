@@ -33,7 +33,7 @@ fun Workspace(vm: Studio, device: Device, reserve: Int, history: List<Run>, deta
     Group {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (selected == null) {
-                Text("activity Hello", fontFamily = FontFamily.Monospace)
+                Text("activity Hello", style = code)
                 OutlinedTextField(literal, { literal = it.filterNot(Char::isISOControl).take(256) },
                     label = { Text(tr("Text literal", "Teks")) },
                     placeholder = { Text("Your device. Your code. Your builds.") }, singleLine = true)
@@ -73,7 +73,7 @@ fun Workspace(vm: Studio, device: Device, reserve: Int, history: List<Run>, deta
             Primary(tr("Build APK","Kompilasi APK"), Glyph.Build, !busy && reason == null && modules.getOrNull(index) != null) {
                 consent = true
             }
-            if (consent) AlertDialog(onDismissRequest = { consent = false },
+            if (consent) GlassDialog(onDismissRequest = { consent = false },
                 title = { Text(tr("Trust this source?", "Percayai kode ini?")) },
                 text = { Text(tr("A copy of MainActivity.kt goes to Termux on this phone. Only the reviewed Pocket build recipe runs. Inspect the code before installing its APK.",
                     "Salinan MainActivity.kt dikirim ke Termux di ponsel ini. Hanya resep Pocket yang ditinjau akan berjalan. Periksa kode sebelum memasang APK.")) },

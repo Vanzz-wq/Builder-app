@@ -2,6 +2,7 @@
 
 ## v0.2.0-alpha.3 — Native workspace (unreleased)
 
+- Added a floating spring-driven dock, adaptive glass, local Inter and JetBrains Mono fonts, a read-only file browser and gesture tests.
 - Added adaptive Compose navigation, guided setup, a searchable library and local Pocket template creation.
 - Added recipe checks before build selection, timestamped logs, a searchable console and artifact details.
 - Kept the Room schema, application ID, debug signing and local Termux protocol unchanged.

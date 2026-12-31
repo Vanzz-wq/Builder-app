@@ -31,26 +31,30 @@ fun bytes(n: Long) = when {
 val ink @Composable get() = MaterialTheme.colorScheme
 val type @Composable get() = MaterialTheme.typography
 val amber @Composable get() = if (ink.background.luminance() < .5f) Color(0xfffbbf24) else Color(0xff885000)
-val code = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 18.sp)
+val code = TextStyle(fontFamily = FontFamily(Font(R.font.jetbrainsmono)), fontSize = 12.sp, lineHeight = 18.sp)
+private val inter = FontFamily(Font(R.font.inter))
 val fonts = Typography(
-    headlineSmall = TextStyle(fontSize = 25.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold),
-    titleMedium = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
-    bodyLarge = TextStyle(fontSize = 15.sp, lineHeight = 22.sp),
-    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 21.sp),
-    bodySmall = TextStyle(fontSize = 13.sp, lineHeight = 19.sp),
-    labelSmall = TextStyle(fontSize = 12.sp, lineHeight = 16.sp)
+    labelLarge = TextStyle(fontFamily = inter, fontSize = 14.sp, fontWeight = FontWeight.Medium, lineHeight = 19.sp),
+    labelMedium = TextStyle(fontFamily = inter, fontSize = 13.sp),
+    titleLarge = TextStyle(fontFamily = inter, fontSize = 19.sp, fontWeight = FontWeight.Medium),
+    headlineSmall = TextStyle(fontFamily = inter, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium),
+    titleMedium = TextStyle(fontFamily = inter, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
+    bodyLarge = TextStyle(fontFamily = inter, fontSize = 15.sp, lineHeight = 22.sp),
+    bodyMedium = TextStyle(fontFamily = inter, fontSize = 14.sp, lineHeight = 21.sp),
+    bodySmall = TextStyle(fontFamily = inter, fontSize = 13.sp, lineHeight = 19.sp),
+    labelSmall = TextStyle(fontFamily = inter, fontSize = 12.sp, lineHeight = 16.sp)
 )
 val night = darkColorScheme(
     background = Color(0xff0c0e12), surface = Color(0xff14171c), surfaceContainer = Color(0xff1b1f26),
     surfaceContainerHigh = Color(0xff1b1f26), surfaceVariant = Color(0xff1b1f26),
     outlineVariant = Color(0xff282d35), primary = Color(0xff42d9a0), onPrimary = Color(0xff08231b),
-    onSurface = Color(0xfff1f3f5), onBackground = Color(0xfff1f3f5), onSurfaceVariant = Color(0xff929aa6),
+    onSurface = Color(0xfff1f3f5), onBackground = Color(0xfff1f3f5), onSurfaceVariant = Color(0xffacb8c6),
     error = Color(0xfff87171), surfaceTint = Color.Transparent,
     secondaryContainer = Color(0xff1b1f26), onSecondaryContainer = Color(0xff42d9a0)
 )
 val day = lightColorScheme(
     background = Color(0xfff5f6f8), surface = Color.White, surfaceContainer = Color(0xffebeff3),
-    outlineVariant = Color(0xffdce1e7), primary = Color(0xff006b4a), onSurfaceVariant = Color(0xff525e6b),
+    outlineVariant = Color(0xffdce1e7), primary = Color(0xff006b4a), onSurfaceVariant = Color(0xff475965),
     surfaceTint = Color.Transparent, secondaryContainer = Color(0xffe3eee9), onSecondaryContainer = Color(0xff006b4a)
 )
 
@@ -60,7 +64,7 @@ enum class Glyph(val path: String) {
     Folder("M3 20V5H10L12 8H21V20ZM3 11H21"),
     Build("M6 4L20 12L6 20Z"),
     Box("M3 7L12 2L21 7V17L12 22L3 17ZM3 7L12 12L21 7M12 12V22M8 5L17 10"),
-    Settings("M3 6H8M12 6H21M3 18H13M17 18H21M8 4H12V8H8ZM13 16H17V20H13Z"),
+    Settings("M10 2H14L15 5L17 6L20 5L22 9L19.5 11V13L22 15L20 19L17 18L15 19L14 22H10L9 19L7 18L4 19L2 15L4.5 13V11L2 9L4 5L7 6L9 5ZM16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12"),
     History("M3 4V10H9M3 10A9 9 0 1 1 4 17M12 7V12L16 14"),
     Plus("M4 12H20M12 4V20"), Import("M12 3V15M7 10L12 15L17 10M3 15V20H21V15"),
     Next("M9 6L15 12L9 18"), Back("M20 12H4L11 5M4 12L11 19"),
@@ -77,7 +81,7 @@ enum class Glyph(val path: String) {
     val vector by lazy {
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
             .addPath(PathParser().parsePathString(path).toNodes(), stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round).build()
+                strokeLineWidth = 1.55f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round).build()
     }
 }
 @Composable fun Mark(icon: Glyph, label: String? = null, color: Color = LocalContentColor.current, size: Int = 21) =
@@ -93,9 +97,7 @@ enum class Glyph(val path: String) {
     }
 }
 @Composable fun Group(content: @Composable ColumnScope.() -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, ink.outlineVariant)) {
-        Column(content = content)
-    }
+    Pane(content = content)
 }
 @Composable fun Entry(icon: Glyph, title: String, note: String = "", action: (() -> Unit)? = null,
                       color: Color = ink.onSurfaceVariant, end: (@Composable () -> Unit)? = null) {
@@ -119,7 +121,7 @@ enum class Glyph(val path: String) {
     }
 }
 @Composable fun Primary(label: String, icon: Glyph, enabled: Boolean = true, click: () -> Unit) {
-    Button(click, Modifier.fillMaxWidth().heightIn(min = 50.dp), enabled, shape = RoundedCornerShape(12.dp)) {
+    Button(click, Modifier.fillMaxWidth().heightIn(min = 50.dp), enabled, shape = RoundedCornerShape(50), border = edge()) {
         Mark(icon); Spacer(Modifier.width(9.dp)); Text(label)
     }
 }
@@ -128,6 +130,6 @@ enum class Glyph(val path: String) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), content = { content() })
 }
 @Composable fun Stack(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 6.dp, bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
 }

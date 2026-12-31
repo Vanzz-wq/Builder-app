@@ -70,7 +70,18 @@ Update the version code, version name and matching release notes before dispatch
 Run `./gradlew :app:testDebugUnitTest --rerun-tasks` with JDK 17. The first run also downloads the Robolectric Android runtime from Maven Central. The tests launch MainActivity using Android native graphics on the host. Look in `app/build/screens/` for the unedited render captures.
 
 - Android 14, 390 × 844 dp, dark. Skip the introduction, create Pocket from bundled assets, open its details, select the build configuration, verify the release blocker and switch to Indonesian.
-- Android 15, 840 × 1024 dp, light. Open Settings through the navigation rail.
+- Android 15, 840 × 1024 dp, light. Open Settings through the floating button and instantiate the AGSL lens.
+
+To record a dock gesture and measure CPU draw time, run the following commands from the repository root.
+
+```sh
+BUILDER_CAPTURE=1 ./gradlew :app:testDebugUnitTest --tests '*StudioTest*' --rerun
+ffmpeg -framerate 125/6 -i app/build/gesture/%03d.png -filter_complex 'crop=780:210:0:1478,scale=600:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer' -loop 0 -y assets/screens/dock.gif
+```
+
+The phone test advances Compose by 48 ms between samples, interrupts a spring and checks the selected destination. The PNG files are real software-canvas captures. The draw samples in `app/build/gesture/times-ns.txt` exclude input, layout and PNG encoding. They measure Robolectric overhead and software drawing, not device refresh rate. In the initial 64-frame capture at 780 × 1688 pixels, the host software draw took 50.7 ms at the median and 101.3 ms at the 95th percentile (nearest rank). The canvas bypasses hardware layer replay. Frame capture is driven by the test clock.
+
+On Android hardware, use System Trace / FrameTimeline during repeated scrolling and dock drags. Compare Adaptive and Solid on 60 and 120 Hz displays against 16.7 and 8.3 ms budgets. Check for missed frames and excess GPU work. Verify that underlying scrolling content bends while labels remain sharp, including after rotation.
 
 The host reports its own ABI and storage values. No project is compiled for these screenshots. They do not exercise an emulator, a physical device, the document provider, package installer or Android Keystore.
 

@@ -15,7 +15,7 @@
 
 BuilderApp is a native Kotlin Android app for working with local Android projects. The goal is to compile APKs on a phone without uploading source code.
 
-**[v0.2.0-alpha.3 — Native workspace](RELEASE_NOTES.md)** is in development. The new Compose interface separates projects, build configuration, local tools and settings. Open the clock on Home or Build to inspect previous attempts.
+**[v0.2.0-alpha.3 — Native workspace](RELEASE_NOTES.md)** is in development. Slide across the floating dock to switch between Home, Projects, Build and Tools. The separate round button opens Settings. Open the clock on Home or Build to inspect previous attempts.
 
 **Pocket** is the first supported imported Gradle project. It compiles a real Kotlin activity with a fixed build recipe in Termux and returns the unsigned APK to BuilderApp for signing. **The pipeline has passed host tests. No physical Android build has been verified.** Other Gradle and Android Gradle Plugin projects remain inspection-only.
 
@@ -35,12 +35,21 @@ The APK includes the app and samples. Pocket also requires [local Termux setup](
 
 ## Working locally
 
-- **Project library** — Copy a ZIP or folder through Android’s system picker. Inspect likely modules, literal package names and common variants. Rename the local entry, export a ZIP or delete the copy.
+- **Project library** — Copy a ZIP or folder through Android’s system picker. Inspect likely modules, literal package names and common variants. Browse the private copy with **Files**, preview text, rename the local entry, export a ZIP or delete the copy.
 - **Build workspace** — Check the local worker, start a Pocket debug build and inspect Gradle output and elapsed time. History offers export, sharing or Android installation for verified outputs.
 - **Device controls** — Check ABI, Android version, available RAM and storage. Set a disk reserve, offline mode, theme and language. English and Indonesian are included.
 - **Private by default** — No account, analytics, ads, remote builds or project sync. App backup is disabled. A user-selected export or recipient can move a copy outside app storage.
 
-### Native workspace
+### Floating workspace
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/screens/home.png">
+  <img src="assets/screens/dock.gif" width="560" alt="Dragging the selection from Home to Tools, interrupting the return spring, then returning Home">
+</picture>
+
+This recording uses real Compose pointer input and rendered frames, cropped to the dock. The test canvas uses the lightweight glass fallback. On compatible Android 13+ hardware, an AGSL lens refracts the content underneath the dock. **Settings → Glass quality** lets you choose adaptive glass, frost or solid surfaces. **Reduce motion** removes dock overshoot and page transitions.
+
+Inter and JetBrains Mono are bundled locally under the [Inter](app/src/main/assets/inter.txt) and [JetBrains Mono](app/src/main/assets/jetbrainsmono.txt) SIL Open Font Licenses.
 
 <p>
   <img src="assets/screens/home.png" width="32%" alt="Dark phone home with the ARM64 requirement and import actions">
