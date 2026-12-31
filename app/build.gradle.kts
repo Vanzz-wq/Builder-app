@@ -20,14 +20,15 @@ android {
         applicationId = "dev.builderapp"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.0-alpha.2"
+        versionCode = 4
+        versionName = "0.2.0-alpha.3"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    testOptions.unitTests.isIncludeAndroidResources = true
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("sampleAssets"))
     packaging.resources.excludes += setOf("META-INF/DEPENDENCIES", "META-INF/INDEX.LIST")
 }
@@ -49,5 +50,7 @@ dependencies {
     implementation(libs.coroutines)
     implementation(libs.document)
     testImplementation(libs.junit)
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4:1.7.0")
 }
 tasks.named("preBuild") { dependsOn(samples) }

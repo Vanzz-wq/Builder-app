@@ -33,10 +33,60 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
     val started = MutableStateFlow(0L)
     val verified = MutableStateFlow<Boolean?>(null)
     val busy = MutableStateFlow(false)
+    val failures = MutableStateFlow<Map<String, String>>(emptyMap())
+    val console = MutableStateFlow("")
+    val phase = MutableStateFlow(Phase.Prepare)
+    val result = MutableStateFlow("")
+    val worker = MutableStateFlow("")
+    val downloading = MutableStateFlow(false)
+
+    private fun inspectModules(project: Project, found: List<Module>) {
+        failures.value = found.mapNotNull { module ->
+            try {
+                Pocket.source(root(project).resolve(module.path)) { path ->
+                    app.assets.open("pocket/$path").use { it.readBytes() }
+                }
+                null
+            } catch (error: IllegalArgumentException) {
+                module.path to error.message.orEmpty()
+            }
+        }.toMap()
+    }
+
+    fun language(project: Project): String {
+        val extensions = root(project).walkTopDown().filter { it.isFile }.map { it.extension }.toSet()
+        return listOfNotNull("Kotlin".takeIf { "kt" in extensions },
+            "Java".takeIf { "java" in extensions }).joinToString(" + ")
+    }
+
+    fun newPocket() = work {
+        val project = Project(UUID.randomUUID().toString(), "Pocket", System.currentTimeMillis())
+        val dir = root(project)
+        try {
+            for (file in Pocket.fixed + Pocket.SOURCE) {
+                val target = dir.resolve(file)
+                target.parentFile!!.mkdirs()
+                app.assets.open("pocket/$file").use { input -> target.outputStream().use { input.copyTo(it) } }
+            }
+            val found = inspect(dir)
+            inspectModules(project, found)
+            library.save(project)
+            modules.value = found
+            selected.value = project
+        } catch (e: Exception) {
+            dir.deleteRecursively()
+            throw e
+        }
+    }
+
+    fun saveLog(uri: Uri, text: String) = work {
+        requireNotNull(app.contentResolver.openOutputStream(uri, "wt")).bufferedWriter().use { it.write(text) }
+    }
+
     private var job: Job? = null
 
     init {
-        viewModelScope.launch(Dispatchers.IO) { refreshUsage() }
+        viewModelScope.launch(Dispatchers.IO) { refreshUsage(); verified.value = tools.verified() }
     }
 
     private fun refreshUsage() {
@@ -62,6 +112,7 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
             } finally {
                 started.value = 0L
                 hardware.value = app.device()
+                downloading.value = false
                 busy.value = false
             }
         }
@@ -73,6 +124,7 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
 
     fun open(project: Project?) = work {
         val found = project?.let { inspect(root(it)) }.orEmpty()
+        if (project != null) inspectModules(project, found)
         modules.value = found
         selected.value = project
     }
@@ -126,7 +178,8 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
             if (folder) copyTree(doc, Limits(dir))
             else requireNotNull(app.contentResolver.openInputStream(uri)).use { unpack(it, dir) }
             val found = inspect(dir)
-            require(found.isNotEmpty()) { "Android module?" }
+            require(found.isNotEmpty()) { "No Android Gradle module found." }
+            inspectModules(project, found)
             library.save(project)
             selected.value = project
             modules.value = found
@@ -143,8 +196,11 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun clearCache() = work { tools.remove(); verified.value = false }
+
     fun install() = work {
         val context = currentCoroutineContext()
+        downloading.value = true
         tools.install(settings.first()[stringPreferencesKey("online")] != "yes") {
             context.ensureActive()
             progress.value = it
@@ -164,7 +220,8 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun diagnose(uri: Uri) = work {
-        message.value = TermuxBridge(app, uri).diagnostics()
+        worker.value = ""
+        worker.value = TermuxBridge(app, uri).diagnostics()
     }
 
     fun buildPocket(uri: Uri, module: Module) = work {
@@ -174,8 +231,13 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
         val output = apk(id)
         output.parentFile!!.mkdirs()
         val start = SystemClock.elapsedRealtime()
+        result.value = ""
+        phase.value = Phase.Prepare
+        console.value = ""
         started.value = start
         val title = "Pocket · " + project.name + " / " + module.path
+        val events = Transcript(title)
+        var snapshot = ""
         var transcript = title
         var complete = false
         try {
@@ -187,25 +249,29 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
             }
             withTimeout(660000) {
                 TermuxBridge(app, uri).compile(source, output) { update ->
-                    transcript = "$title\n$update"
-                    message.value = transcript.takeLast(1600)
+                    snapshot = update
+                    update.lineSequence().mapNotNull(::eventPhase).lastOrNull()?.let { phase.value = it }
+                    transcript = events.update(update)
+                    console.value = transcript
                 }
             }
             complete = true
         } catch (e: Exception) {
-            transcript += "\n" + when (e) {
+            snapshot += "\n" + when (e) {
                 is TimeoutCancellationException -> "Worker timed out. Check Termux for Android process termination."
                 is CancellationException -> "Cancelled"
-                else -> e.toString()
+                else -> "App error: $e"
             }
         } catch (e: LinkageError) {
-            transcript += "\nUnsupported runtime: $e"
+            snapshot += "\nUnsupported runtime: $e"
         } finally {
             if (!complete) output.delete()
-            message.value = transcript.takeLast(1600)
+            transcript = events.update(snapshot)
+            console.value = transcript
             withContext(NonCancellable) {
                 library.record(Run(id, System.currentTimeMillis(), SystemClock.elapsedRealtime() - start,
                     transcript, complete))
+                result.value = id
             }
         }
     }
@@ -217,7 +283,11 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
         val output = apk(id)
         output.parentFile!!.mkdirs()
         val start = SystemClock.elapsedRealtime()
+        result.value = ""
+        phase.value = Phase.Prepare
+        console.value = ""
         started.value = start
+        val events = Transcript("Hello")
         val log = StringBuilder()
         var complete = false
         try {
@@ -227,7 +297,8 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
                 compileSample(program, output, sampleKey()) { stage ->
                     ensureActive()
                     log.appendLine(stage)
-                    message.value = log.toString()
+                    eventPhase(stage)?.let { phase.value = it }
+                    console.value = events.update(log.toString())
                 }
                 ensureActive()
                 complete = true
@@ -235,13 +306,14 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
         } catch (e: LinkageError) {
             log.appendLine("Unsupported Android runtime: $e")
         } catch (e: Exception) {
-            log.appendLine(e.toString())
+            log.appendLine(if (e is CancellationException && e !is TimeoutCancellationException) "Cancelled" else "App error: $e")
         } finally {
             if (!complete) output.delete()
-            message.value = log.toString()
+            console.value = events.update(log.toString())
             withContext(NonCancellable) {
                 library.record(Run(id, System.currentTimeMillis(), SystemClock.elapsedRealtime() - start,
-                    log.toString(), complete))
+                    console.value, complete))
+                result.value = id
             }
         }
     }

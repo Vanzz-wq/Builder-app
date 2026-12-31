@@ -1,62 +1,77 @@
 package dev.builderapp
 
 import android.content.Intent
-import android.provider.Settings
-import androidx.core.net.toUri
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
-import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.util.Date
+import androidx.compose.animation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 
 @Composable
-fun Workspace(vm: Studio, device: Device, reserve: Int) {
+fun Workspace(vm: Studio, device: Device, reserve: Int, history: List<Run>, detail: (Run) -> Unit,
+              go: (Page) -> Unit, live: () -> Unit) {
     val selected by vm.selected.collectAsStateWithLifecycle()
     val modules by vm.modules.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
     var literal by rememberSaveable { mutableStateOf("") }
-    var release by remember(selected) { mutableStateOf(false) }
-    var index by remember(modules) { mutableIntStateOf(0) }
-    val reason = if (selected == null) device.blocker(false, release, reserve) else device.pocketBlocker(release)
+    var release by rememberSaveable(selected?.id) { mutableStateOf(false) }
+    var index by rememberSaveable(selected?.id) { mutableIntStateOf(0) }
+    val failures by vm.failures.collectAsStateWithLifecycle()
+    val invalid = selected != null && (modules.getOrNull(index)?.path in failures)
+    val started by vm.started.collectAsStateWithLifecycle()
+    val result by vm.result.collectAsStateWithLifecycle()
+    val reason = if (invalid) Blocker.NO_SANDBOX else if (selected == null) device.blocker(false, release, reserve) else device.pocketBlocker(release)
     var consent by remember(selected, index) { mutableStateOf(false) }
     val folder = picker(Intent.ACTION_OPEN_DOCUMENT_TREE, null, localOnly = false) { uri ->
         modules.getOrNull(index)?.let { vm.buildPocket(uri, it) }
     }
-    Panel(selected?.name ?: "Hello  /  main.builder") {
-        if (selected == null) {
-            Text("activity Hello", fontFamily = FontFamily.Monospace)
-            OutlinedTextField(literal, { literal = it.filterNot(Char::isISOControl).take(256) },
-                label = { Text(tr("Text literal", "Teks")) },
-                placeholder = { Text("Your device. Your code. Your builds.") }, singleLine = true)
-            Text(tr("Hello uses a built-in assembler. Never build an unknown project without reviewing its code.",
-                "Hello memakai perakit bawaan. Tinjau kode proyek asing sebelum kompilasi."))
-        } else {
-            modules.forEachIndexed { i, module ->
-                FilterChip(i == index, { index = i }, { Text(module.path) })
+    Section(selected?.name ?: "Hello", Page.Projects.title()) { go(Page.Projects) }
+    Group {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (selected == null) {
+                Text("activity Hello", fontFamily = FontFamily.Monospace)
+                OutlinedTextField(literal, { literal = it.filterNot(Char::isISOControl).take(256) },
+                    label = { Text(tr("Text literal", "Teks")) },
+                    placeholder = { Text("Your device. Your code. Your builds.") }, singleLine = true)
+                Text(tr("Hello uses a built-in assembler. Never build an unknown project without reviewing its code.",
+                    "Hello memakai perakit bawaan. Tinjau kode proyek asing sebelum kompilasi."))
+            } else {
+                modules.forEachIndexed { i, module ->
+                    val label = if (module.path == ".") tr("Root module","Modul utama") else module.path
+                    if (modules.size == 1) Text(label, style = type.bodyLarge)
+                    else FilterChip(i == index, { index = i }, { Text(label) }, enabled = !busy)
+                }
+                modules.getOrNull(index)?.let {
+                    Hint(it.namespace + " · " + if (invalid) tr("Inspection only","Hanya inspeksi")
+                        else tr("Experimental","Eksperimental"))
+                }
+                TextButton({ vm.open(null) }, enabled = !busy) { Text(tr("Switch to Hello","Pilih Hello")) }
             }
-            modules.getOrNull(index)?.let {
-                Text(it.namespace + " · " + it.variants.joinToString().ifEmpty { tr("Custom variants","Varian khusus") })
-            }
-            TextButton({ vm.open(null) }, enabled = !busy) { Text(tr("Switch to Hello","Pilih Hello")) }
         }
+    }
+    Section(tr("Configuration","Konfigurasi"))
+    Column {
         Actions {
             FilterChip(!release, { release = false }, { Text("Debug APK") })
             FilterChip(release, { release = true }, { Text("Release APK") })
         }
+        Entry(Glyph.Lock, if (release) tr("Release unavailable","Rilis tidak tersedia") else "Android Keystore · RSA",
+            if (reason != null) status(reason) else if (selected == null) "Hello · APK v2" else "Pocket · APK v2")
         if (selected == null) {
-            Text(status(reason))
-            Button({ vm.build(release, reserve, literal) }, enabled = !busy && reason == null) {
-                Text(tr("Build sample APK","Kompilasi APK contoh"))
+            Primary(tr("Build APK","Kompilasi APK"), Glyph.Build, !busy && reason == null) {
+                vm.build(release, reserve, literal)
             }
         } else {
-            Text(tr("Pocket projects only. Run the offline worker in Termux, then select Termux → BuilderApp.",
-                "Khusus proyek Pocket. Jalankan pekerja luring di Termux, lalu pilih Termux → BuilderApp."))
-            if (reason != null) Text(status(reason))
-            Button({ consent = true }, enabled = !busy && reason == null && modules.getOrNull(index) != null) {
-                Text(tr("Build with Termux", "Kompilasi dengan Termux"))
+            Section("Termux", Page.Setup.title()) { go(Page.Setup) }
+            Hint(tr("Start the offline worker, then choose Termux → BuilderApp.",
+                "Jalankan pekerja luring, lalu pilih Termux → BuilderApp."))
+            Spacer(Modifier.height(10.dp))
+            Primary(tr("Build APK","Kompilasi APK"), Glyph.Build, !busy && reason == null && modules.getOrNull(index) != null) {
+                consent = true
             }
             if (consent) AlertDialog(onDismissRequest = { consent = false },
                 title = { Text(tr("Trust this source?", "Percayai kode ini?")) },
@@ -66,43 +81,31 @@ fun Workspace(vm: Studio, device: Device, reserve: Int) {
                 dismissButton = { TextButton({ consent = false }) { Text(tr("Cancel","Batal")) } })
         }
     }
-    Text(tr("Open History for logs and verified outputs.", "Buka Riwayat untuk log dan hasil terverifikasi."))
+    val phase by vm.phase.collectAsStateWithLifecycle()
+    Section(tr("Pipeline","Tahapan"), if (started > 0) Page.Console.title() else null, live)
+    Pipeline(if (started > 0) phase else null)
+    if (started > 0) {
+        val text by vm.console.collectAsStateWithLifecycle()
+        Text(text.takeLast(360), style = code)
+    } else {
+        Section(tr("Last build","Kompilasi terakhir"), Page.History.title()) { go(Page.History) }
+        val last = history.firstOrNull { it.id == result } ?: history.firstOrNull()
+        if (last == null) Hint(tr("No builds yet","Belum ada kompilasi"))
+        else ActivityRow(vm, last, detail)
+    }
 }
 
-private const val APK = "application/vnd.android.package-archive"
-
-@Composable
-fun History(vm: Studio) {
-    val history by vm.history.collectAsStateWithLifecycle(emptyList())
-    val context = LocalContext.current
-    var exporting by rememberSaveable { mutableStateOf("") }
-    val save = picker(Intent.ACTION_CREATE_DOCUMENT, APK) { vm.exportTo(it, exporting, true) }
-    if (history.isEmpty()) Text(tr("No local attempts yet.", "Belum ada percobaan lokal."))
-    history.forEach { run ->
-        val name = if (run.log.startsWith("Pocket · ")) "Pocket" else "Hello"
-        Panel("$name · " + if (run.artifact) tr("Verified","Terverifikasi") else tr("Stopped","Terhenti")) {
-            Text("${Date(run.time)} · ${run.elapsed} ms")
-            Text(run.log, fontFamily = FontFamily.Monospace)
-            if (run.artifact && vm.apk(run.id).exists()) {
-                val uri = FileProvider.getUriForFile(context, context.packageName + ".files", vm.apk(run.id))
-                Text(tr("Share sends a copy to the app you choose.", "Bagikan mengirim salinan ke aplikasi pilihan Anda."))
-                Actions {
-                    TextButton({ exporting = run.id; save("$name.apk") }) { Text(tr("Export","Ekspor")) }
-                    TextButton({
-                        val send = Intent(Intent.ACTION_SEND).setType(APK).putExtra(Intent.EXTRA_STREAM, uri)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        context.startActivity(Intent.createChooser(send, null))
-                    }) { Text(tr("Share","Bagikan")) }
-                    TextButton({
-                        val intent = if (context.packageManager.canRequestPackageInstalls())
-                            Intent(Intent.ACTION_VIEW).setDataAndType(uri, APK)
-                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        else Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, ("package:" + context.packageName).toUri())
-                        runCatching { context.startActivity(intent) }.onFailure { vm.message.value = it.toString() }
-                    }) { Text(tr("Install","Pasang")) }
-                }
-            }
-            TextButton({ vm.remove(run) }) { Text(tr("Delete result","Hapus hasil")) }
+@Composable fun Pipeline(current: Phase?) {
+    val names = listOf(tr("Preparing","Persiapan"), tr("Compiling","Kompilasi"), tr("Packaging","Pengemasan"),
+        tr("Signing","Penandatanganan"), tr("Verifying","Verifikasi"))
+    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Phase.entries.forEach { step ->
+            val tint by animateColorAsState(if (step == current) ink.primary else ink.outlineVariant, label = "stage")
+            Surface(Modifier.weight(1f).height(4.dp), color = tint, shape = MaterialTheme.shapes.small) {}
         }
+    }
+    AnimatedContent(current, label = "phase") { stage ->
+        if (stage == null) Hint(names.joinToString("  ›  "))
+        else Text(names[stage.ordinal])
     }
 }
