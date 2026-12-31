@@ -57,7 +57,7 @@ val frost @Composable get() = if (isNight) Color(0xffd6efff) else Color.White
 // drawn as siblings above the filtered crop, never through the shader.
 class Backdrop(val layer: GraphicsLayer) {
     var origin by mutableStateOf(Offset.Zero)
-    fun record(modifier: Modifier) = modifier.onGloballyPositioned { origin = it.positionInRoot() }
+    fun Modifier.recordBackdrop() = onGloballyPositioned { origin = it.positionInRoot() }
         .drawWithContent {
             if (!drawContext.canvas.nativeCanvas.isHardwareAccelerated) { drawContent(); return@drawWithContent }
             layer.record { this@drawWithContent.drawContent() }
