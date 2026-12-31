@@ -75,3 +75,5 @@ Run `./gradlew :app:testDebugUnitTest --rerun-tasks` with JDK 17. The first run 
 The host reports its own ABI and storage values. No project is compiled for these screenshots. They do not exercise an emulator, a physical device, the document provider, package installer or Android Keystore.
 
 Before signing a release, repeat the navigation with large fonts, TalkBack, animation scale zero, gesture and three-button navigation. Rotate during a build, cancel a worker job and inspect history. Follow the [ARM64 procedure](device-testing.md) for signed output and offline worker checks.
+
+On shared GitHub runners, the verification task sets `-PciGraphics` to resolve the Robolectric group and its Android test runtimes through Google's Maven Central mirror. This keeps large graphics downloads separate from the normal Maven Central endpoint. Ordinary local builds, the Pocket recipe and the Android app do not use this setting.

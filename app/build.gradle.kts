@@ -29,6 +29,12 @@ android {
     }
     buildFeatures { compose = true }
     testOptions.unitTests.isIncludeAndroidResources = true
+    if (providers.gradleProperty("ciGraphics").isPresent) {
+        testOptions.unitTests.all {
+            it.systemProperty("robolectric.dependency.repo.url",
+                "https://maven-central.storage-download.googleapis.com/maven2/")
+        }
+    }
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("sampleAssets"))
     packaging.resources.excludes += setOf("META-INF/DEPENDENCIES", "META-INF/INDEX.LIST")
 }
