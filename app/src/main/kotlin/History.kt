@@ -27,6 +27,8 @@ private val Run.cancelled get() = log.trimEnd().endsWith("Cancelled") || log.con
 @Composable fun ActivityRow(vm: Studio, run: Run, detail: (Run) -> Unit) {
     val size by produceState(0L, run.id) { value = withContext(Dispatchers.IO) { vm.apk(run.id).length() } }
     var menu by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+    if (deleting) DeleteResult(vm, run, { deleting = false }) {}
     val status = when {
         run.artifact -> tr("Verified","Terverifikasi")
         run.cancelled -> tr("Cancelled","Dibatalkan")
@@ -39,7 +41,7 @@ private val Run.cancelled get() = log.trimEnd().endsWith("Cancelled") || log.con
             IconButton({ menu = true }) { Mark(Glyph.More, tr("Actions","Tindakan")) }
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem({ Text(Page.Result.title()) }, { menu = false; detail(run) })
-                DropdownMenuItem({ Text(tr("Delete result","Hapus hasil")) }, { menu = false; vm.remove(run) })
+                DropdownMenuItem({ Text(tr("Delete result","Hapus hasil")) }, { menu = false; deleting = true })
             }
         }
     }
@@ -104,7 +106,23 @@ private val Run.cancelled get() = log.trimEnd().endsWith("Cancelled") || log.con
         Text(run.log.trimEnd().substringAfterLast('\n'), style = code)
     } else if (size == 0L) Hint(tr("APK missing","APK tidak ditemukan"), ink.error)
     Entry(Glyph.Console, tr("View logs","Lihat log"), action = { go(Page.Console) })
-    TextButton({ vm.remove(run); back() }) { Text(tr("Delete result","Hapus hasil"), color = ink.error) }
+    var deleting by remember { mutableStateOf(false) }
+    if (deleting) DeleteResult(vm, run, { deleting = false }, back)
+    TextButton({ deleting = true }) { Text(tr("Delete result","Hapus hasil"), color = ink.error) }
+}
+
+@Composable private fun DeleteResult(vm: Studio, run: Run, dismiss: () -> Unit, done: () -> Unit) {
+    val busy by vm.busy.collectAsStateWithLifecycle()
+    AlertDialog(dismiss, title = {
+        Text(tr("Delete this build?","Hapus hasil ini?"), style = type.titleMedium)
+    }, text = {
+        Text(tr("This removes the log and any private APK. Your project stays intact.",
+            "Log dan APK pribadi akan dihapus. Proyek tetap tersimpan."))
+    }, confirmButton = {
+        TextButton({ dismiss(); vm.remove(run); done() }, enabled = !busy) {
+            Text(tr("Delete","Hapus"), color = ink.error)
+        }
+    }, dismissButton = { TextButton(dismiss) { Text(tr("Cancel","Batal")) } })
 }
 
 @Composable fun Console(vm: Studio, run: Run?) {

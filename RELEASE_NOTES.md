@@ -14,6 +14,14 @@ Your device. Your code. Your builds.
 - Open an attempt to check its duration, verification outcome and APK details. Inspect the checksum before exporting or sharing.
 - Follow the setup guide in English or Indonesian. Manage the optional R8 cache independently of the Termux worker.
 
+## Interface
+
+![Pocket configuration on the test host](assets/screens/build.png)
+
+[Home](assets/screens/home.png) · [Tools](assets/screens/tools.png) · [Tablet settings](assets/screens/tablet.png)
+
+Captured from MainActivity with Robolectric native graphics. The host fails the ARM64 check, so compilation is disabled.
+
 ## Install and test
 
 No signed alpha.3 package has been published. To test this revision, use JDK 17, SDK 35 and Build Tools 35.0.0. Run the following from the source root.

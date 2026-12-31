@@ -6,6 +6,7 @@ import android.os.SystemClock
 import androidx.datastore.preferences.core.*
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import dev.builderapp.engine.compileSample
@@ -17,7 +18,7 @@ import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
-class Studio(private val app: Application) : AndroidViewModel(app) {
+class Studio(private val app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
     private val db = Room.databaseBuilder(app, LocalData::class.java, "local.db").build()
     private val library = db.library()
     val projects = library.projects()
@@ -87,6 +88,13 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch(Dispatchers.IO) { refreshUsage(); verified.value = tools.verified() }
+        // Only retain the private row ID. Reinspect files after process recreation.
+        saved.get<String>("project")?.let { id ->
+            work { select(projects.first().find { it.id == id }) }
+        }
+        viewModelScope.launch {
+            selected.dropWhile { it == null }.collect { saved["project"] = it?.id }
+        }
     }
 
     private fun refreshUsage() {
@@ -107,6 +115,8 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
         job = viewModelScope.launch {
             try {
                 withContext(Dispatchers.IO) { task(); refreshUsage() }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 message.value = e.javaClass.simpleName + " · " + (e.message ?: "")
             } finally {
@@ -122,7 +132,9 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
     fun root(project: Project) = File(app.filesDir, "projects/" + project.id)
     fun apk(id: String) = File(app.filesDir, "artifacts/$id.apk")
 
-    fun open(project: Project?) = work {
+    fun open(project: Project?) = work { select(project) }
+
+    private fun select(project: Project?) {
         val found = project?.let { inspect(root(it)) }.orEmpty()
         if (project != null) inspectModules(project, found)
         modules.value = found
@@ -238,7 +250,6 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
         val title = "Pocket · " + project.name + " / " + module.path
         val events = Transcript(title)
         var snapshot = ""
-        var transcript = title
         var complete = false
         try {
             check(app.device().pocketBlocker(false) == null) {
@@ -251,8 +262,7 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
                 TermuxBridge(app, uri).compile(source, output) { update ->
                     snapshot = update
                     update.lineSequence().mapNotNull(::eventPhase).lastOrNull()?.let { phase.value = it }
-                    transcript = events.update(update)
-                    console.value = transcript
+                    console.value = events.update(update)
                 }
             }
             complete = true
@@ -266,11 +276,10 @@ class Studio(private val app: Application) : AndroidViewModel(app) {
             snapshot += "\nUnsupported runtime: $e"
         } finally {
             if (!complete) output.delete()
-            transcript = events.update(snapshot)
-            console.value = transcript
+            console.value = events.update(snapshot)
             withContext(NonCancellable) {
                 library.record(Run(id, System.currentTimeMillis(), SystemClock.elapsedRealtime() - start,
-                    transcript, complete))
+                    console.value, complete))
                 result.value = id
             }
         }

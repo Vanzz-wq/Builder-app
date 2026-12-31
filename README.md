@@ -42,6 +42,16 @@ The APK includes the app and samples. Pocket also requires [local Termux setup](
 
 ### Native workspace
 
+<p>
+  <img src="assets/screens/home.png" width="32%" alt="Dark phone home with the ARM64 requirement and import actions">
+  <img src="assets/screens/build.png" width="32%" alt="Pocket debug configuration on an unsupported host">
+  <img src="assets/screens/tools.png" width="32%" alt="Bundled tools and Termux requirements">
+</p>
+
+[Light tablet layout](assets/screens/tablet.png) · [Reproduce these captures](docs/verification.md#compose-interface)
+
+These are native Compose renders of MainActivity using Robolectric. The test host lacks ARM64 support, so Build is disabled. No device compilation is pictured.
+
 Use **Projects → + → Pocket** to create a private copy of the Kotlin sample. Open the project to check its recipe. A module marked *Inspection only* can still be exported. **Tools → Environment setup** explains how to prepare Termux. The optional R8 download is independent of the worker.
 
 For a finished attempt, open **History → Build details → View logs** to search, copy or export its output. Log timestamps reflect when BuilderApp observed each line. Check for private paths before sharing logs.
