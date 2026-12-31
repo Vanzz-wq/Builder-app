@@ -6,7 +6,7 @@
 [![Kotlin 2.1.20](https://img.shields.io/badge/Kotlin-2.1.20-177954)](gradle/libs.versions.toml)
 [![Android API 26+](https://img.shields.io/badge/Android-API%2026%2B-177954)](app/build.gradle.kts)
 [![MIT](assets/license.svg)](LICENSE)
-[![Android CI](https://github.com/Vanzz-wq/Builder-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Vanzz-wq/Builder-app/actions/workflows/ci.yml)
+[![Android CI on main](https://github.com/Vanzz-wq/Builder-app/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/Vanzz-wq/Builder-app/actions/workflows/ci.yml)
 [![Published release including pre-releases](https://img.shields.io/github/v/release/Vanzz-wq/Builder-app?include_prereleases&color=177954)](https://github.com/Vanzz-wq/Builder-app/releases)
 
 # BuilderApp
@@ -41,6 +41,8 @@ The APK includes the app and samples. Pocket also requires [local Termux setup](
 *Design concept. Device screenshots are pending.*
 
 ## Build BuilderApp
+
+[Android CI checks and APK downloads](docs/verification.md#android-ci-audit) · [Manual release procedure](docs/verification.md#release-controls)
 
 Use Android Studio Meerkat or a compatible version with JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Install the SDK through SDK Manager and review its license. Open the repository root, sync Gradle and run the **app** configuration, or use a terminal with `ANDROID_HOME` configured.
 

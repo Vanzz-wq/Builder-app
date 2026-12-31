@@ -47,3 +47,20 @@ dexdump -d "$file" | grep 'Compiled from Kotlin'
 The Python harness invokes the actual worker build function and requires the Gradle executable on PATH. It compiles valid and invalid input using temporary directories. The [captured output](host-build.txt) shows both cases. The Gradle test property feeds the host-built unsigned Pocket APK through the same Kotlin structure checks, signing and signature verification code used by BuilderApp with a disposable test key.
 
 These tests exclude the Android-only preflight, document-provider grants, Keystore, installation and actual device execution. Follow the [physical device guide](device-testing.md) to exercise those boundaries. Do not count a Linux build as a phone result.
+
+## Android CI audit
+
+Of the 20 historical runs examined for `ci.yml`, 12 ran Android CI and eight belonged to the archived web project. There were two different failure points.
+
+- Older checkout actions tried to fetch an unrecognized 64-character ref. [The failing tag job](https://github.com/Vanzz-wq/Builder-app/actions/runs/52807085357) stopped before Java setup. The repository uses SHA-256 Git objects. Checkout v7.0.1 detects that format. CI prints the object format and verifies the checked-out commit against the event SHA, including the merge commit for a pull request.
+- [The latest failed main run](https://github.com/Vanzz-wq/Builder-app/actions/runs/52808980053/job/163465516300) passed checkout. Pocket failed at `:resolveTools` because strict dependency verification lacked the transitive [coroutines BOM 1.8.0 POM digest](https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.8.0/kotlinx-coroutines-bom-1.8.0.pom.sha256). A clean Gradle cache reproduced it. The repair adds the Maven Central digest without changing compiler versions or relaxing verification. Recheck from an empty Gradle home when updating dependencies.
+
+The Linux runner uses JDK 17, the repository’s Gradle 8.11.1 wrapper, AGP 8.9.2, Kotlin and Compose compiler 2.1.20, KSP 2.1.20-1.0.32, SDK Platform 35 and Build Tools 35.0.0. The worker test also resolves Gradle through that wrapper. No conditional success is allowed for tests, lint or artifact verification.
+
+CI runs for pushes to main, pull requests targeting main and manual dispatch. Documentation, issue-template and presentation-only changes are excluded from automatic builds. The main badge reports push runs on main. For a PR, inspect its own checks. The web prototype remains on its legacy branch.
+
+Download the **BuilderApp-debug** artifact from a successful Android CI run within 14 days. Extract it and run `sha256sum -c SHA256SUMS.txt` in that directory. The debug signer is ephemeral. The upload contains the app APK and its checksum only. GitHub runs repository fixtures, never end-user projects. This does not test ARM64, Android Keystore, SAF permissions or installation. Follow the [phone test plan](device-testing.md) separately.
+
+## Release controls
+
+Update the version code, version name and matching release notes before dispatching **Prepare Android pre-release** on main. It calls the same CI checks, runs release lint and assembly, and retains an unsigned APK for seven days. The separate write-enabled job only prepares a draft for a new version. It rejects existing releases. Signing credentials stay outside Actions. Download the unsigned artifact, align and sign it privately, verify its signer and alignment, then attach the signed APK and checksums to the draft for review. No automatic publishing or debug APK distribution through Releases.

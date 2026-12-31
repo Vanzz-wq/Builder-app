@@ -1,35 +1,96 @@
 name: Android CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+    paths-ignore: &documentation
+      - '**/*.md'
+      - 'docs/**'
+      - 'assets/**'
+      - '.github/ISSUE_TEMPLATE/**'
+  pull_request:
+    branches: [main]
+    paths-ignore: *documentation
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
+
 permissions:
   contents: read
+
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    name: Android host verification
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-java@v4
+        with:
+          persist-credentials: false
+      - name: Verify checkout and wrapper
+        run: |
+          git rev-parse --show-object-format
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -x gradlew
+          echo '2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
+      - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.11.1'
-      - name: Resolve pinned Pocket compiler dependencies
+      - name: Prepare SDK 35 and the pinned Gradle runtime
         run: |
-          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+          java -version
+          javac -version
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          test -r "$ANDROID_HOME/platforms/android-35/android.jar"
+          for tool in aapt aapt2 zipalign apksigner; do test -x "$tools/$tool"; done
+          echo "$tools" >> "$GITHUB_PATH"
           echo "BUILDER_ANDROID_JAR=$ANDROID_HOME/platforms/android-35/android.jar" >> "$GITHUB_ENV"
-          BUILDER_ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar" gradle -p sample-projects/pocket resolveTools
-      - name: Compile Pocket and exercise worker on host
+          ./gradlew --version
+          # The worker invokes gradle from a temporary project. Use the same
+          # checksum-pinned wrapper there instead of a runner's global Gradle.
+          mkdir -p "$RUNNER_TEMP/gradle-bin"
+          ln -s "$GITHUB_WORKSPACE/gradlew" "$RUNNER_TEMP/gradle-bin/gradle"
+          echo "$RUNNER_TEMP/gradle-bin" >> "$GITHUB_PATH"
+      - name: Resolve Pocket tools with strict verification
+        run: ./gradlew -p sample-projects/pocket --dependency-verification strict resolveTools
+      - name: Compile the Kotlin fixture and exercise worker success and failure
         run: |
-          gradle -p sample-projects/pocket --offline assembleDebug
+          ./gradlew -p sample-projects/pocket --offline assembleDebug
           python3 tools/termux/test_worker.py
-      - run: ./gradlew -PpocketApk=sample-projects/pocket/build/unsigned.apk test lintDebug assembleDebug
-      - name: Inspect both host-generated samples and packaged assets
+      - name: Test, lint and assemble BuilderApp
+        run: ./gradlew -PpocketApk=sample-projects/pocket/build/unsigned.apk test lint assembleDebug
+      - name: Verify signatures, alignment and packaged inputs
         run: |
-          for file in core/buildengine/build/sample/{hello,pocket}.apk; do
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          for file in "$apk" core/buildengine/build/sample/{hello,pocket}.apk; do
             apksigner verify --verbose "$file"
             aapt dump badging "$file"
             zipalign -c 4 "$file"
           done
-          unzip -t app/build/outputs/apk/debug/app-debug.apk assets/pocket/build.gradle assets/hello/main.builder
+          unzip -t "$apk" assets/pocket/build.gradle assets/hello/main.builder
+          cd "$(dirname "$apk")"
+          sha256sum app-debug.apk | tee SHA256SUMS.txt
+      - name: Upload tested debug APK
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: BuilderApp-debug-${{ github.run_attempt }}
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/debug/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+      - name: Build unsigned release for offline signing
+        if: inputs.release
+        run: ./gradlew lintRelease assembleRelease
+      - name: Upload unsigned release for maintainers
+        if: inputs.release
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: BuilderApp-unsigned-${{ github.run_attempt }}
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
