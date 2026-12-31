@@ -23,3 +23,5 @@ document = { module="androidx.documentfile:documentfile", version="1.0.1" }
 dex = { module="org.smali:dexlib2", version="2.5.2" }
 sign = { module="com.android.tools.build:apksig", version="8.9.2" }
 junit = { module="junit:junit", version="4.13.2" }
+robolectric = { module="org.robolectric:robolectric", version="4.14.1" }
+composeTest = { module="androidx.compose.ui:ui-test-junit4", version="1.7.0" }

@@ -89,7 +89,7 @@ private val tabs = Page.entries.take(5)
         val bars = if (dark) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0x66000000)
         activity?.enableEdgeToEdge(bars, bars)
     }
-    CompositionLocalProvider(Indonesian provides id) {
+    CompositionLocalProvider(LocalIndonesian provides id) {
         MaterialTheme(if (dark) night else day, typography = fonts) {
             val device by vm.hardware.collectAsStateWithLifecycle()
             val projects by vm.projects.collectAsStateWithLifecycle(emptyList())

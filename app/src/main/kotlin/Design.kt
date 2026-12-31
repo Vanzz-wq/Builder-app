@@ -17,10 +17,10 @@ import androidx.compose.ui.unit.*
 import java.text.DateFormat
 import java.util.*
 
-val Indonesian = staticCompositionLocalOf { false }
-@Composable fun tr(en: String, id: String) = if (Indonesian.current) id else en
+val LocalIndonesian = staticCompositionLocalOf { false }
+@Composable fun tr(en: String, id: String) = if (LocalIndonesian.current) id else en
 @Composable fun date(time: Long): String {
-    val locale = if (Indonesian.current) Locale.forLanguageTag("id-ID") else Locale.ENGLISH
+    val locale = if (LocalIndonesian.current) Locale.forLanguageTag("id-ID") else Locale.ENGLISH
     return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale).format(Date(time))
 }
 fun bytes(n: Long) = when {

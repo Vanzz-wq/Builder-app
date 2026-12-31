@@ -50,7 +50,7 @@ dependencies {
     implementation(libs.coroutines)
     implementation(libs.document)
     testImplementation(libs.junit)
-    testImplementation("org.robolectric:robolectric:4.14.1")
-    testImplementation("androidx.compose.ui:ui-test-junit4:1.7.0")
+    testImplementation(libs.robolectric)
+    testImplementation(libs.composeTest)
 }
 tasks.named("preBuild") { dependsOn(samples) }
