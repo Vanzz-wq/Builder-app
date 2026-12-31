@@ -15,11 +15,15 @@
 
 BuilderApp is a native Kotlin Android app for working with local Android projects. The goal is to compile APKs on a phone without uploading source code.
 
-**[v0.2.0-alpha.2 — Local Kotlin Builds](RELEASE_NOTES.md)** is an experimental Android pre-release. **Pocket** is the first supported imported Gradle project. It compiles a real Kotlin activity with a fixed build recipe in Termux and returns the unsigned APK to BuilderApp for signing. **The pipeline has passed host tests. No physical Android build has been verified.** Other Gradle and Android Gradle Plugin projects remain inspection-only.
+**[v0.2.0-alpha.3 — Native workspace](RELEASE_NOTES.md)** is in development. The new Compose interface separates projects, build configuration, local tools and settings. Open the clock on Home or Build to inspect previous attempts.
+
+**Pocket** is the first supported imported Gradle project. It compiles a real Kotlin activity with a fixed build recipe in Termux and returns the unsigned APK to BuilderApp for signing. **The pipeline has passed host tests. No physical Android build has been verified.** Other Gradle and Android Gradle Plugin projects remain inspection-only.
 
 [Physical phone setup](docs/device-testing.md) · [Build from source](#build-builderapp) · [Engine design](docs/architecture.md) · [Privacy](PRIVACY.md)
 
-## Install v0.2.0-alpha.2
+## Install the previous published build (v0.2.0-alpha.2)
+
+For the redesigned interface, [build this revision](#build-builderapp). Use matching app and worker revisions.
 
 [Download signed APK](https://github.com/Vanzz-wq/Builder-app/releases/download/v0.2.0-alpha.2/BuilderApp-v0.2.0-alpha.2.apk) · [Source ZIP](https://github.com/Vanzz-wq/Builder-app/releases/download/v0.2.0-alpha.2/BuilderApp-v0.2.0-alpha.2-source.zip) · [SHA-256 checksums](https://github.com/Vanzz-wq/Builder-app/releases/download/v0.2.0-alpha.2/SHA256SUMS.txt)
 
@@ -36,9 +40,21 @@ The APK includes the app and samples. Pocket also requires [local Termux setup](
 - **Device controls** — Check ABI, Android version, available RAM and storage. Set a disk reserve, offline mode, theme and language. English and Indonesian are included.
 - **Private by default** — No account, analytics, ads, remote builds or project sync. App backup is disabled. A user-selected export or recipient can move a copy outside app storage.
 
-![Concept artwork only, showing Projects and the experimental Hello workspace](assets/concept.svg)
+### Native workspace
 
-*Design concept. Device screenshots are pending.*
+<p>
+  <img src="assets/screens/home.png" width="32%" alt="Dark phone home with the ARM64 requirement and import actions">
+  <img src="assets/screens/build.png" width="32%" alt="Pocket debug configuration on an unsupported host">
+  <img src="assets/screens/tools.png" width="32%" alt="Bundled tools and Termux requirements">
+</p>
+
+[Light tablet layout](assets/screens/tablet.png) · [Reproduce these captures](docs/verification.md#compose-interface)
+
+These are native Compose renders of MainActivity using Robolectric. The test host lacks ARM64 support, so Build is disabled. No device compilation is pictured.
+
+Use **Projects → + → Pocket** to create a private copy of the Kotlin sample. Open the project to check its recipe. A module marked *Inspection only* can still be exported. **Tools → Environment setup** explains how to prepare Termux. The optional R8 download is independent of the worker.
+
+For a finished attempt, open **History → Build details → View logs** to search, copy or export its output. Log timestamps reflect when BuilderApp observed each line. Check for private paths before sharing logs.
 
 ## Build BuilderApp
 
@@ -47,7 +63,7 @@ The APK includes the app and samples. Pocket also requires [local Termux setup](
 Use Android Studio Meerkat or a compatible version with JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Install the SDK through SDK Manager and review its license. Open the repository root, sync Gradle and run the **app** configuration, or use a terminal with `ANDROID_HOME` configured.
 
 ```sh
-git clone --branch v0.2.0-alpha.2 https://github.com/Vanzz-wq/Builder-app.git
+git clone https://github.com/Vanzz-wq/Builder-app.git
 cd Builder-app
 ./gradlew assembleDebug
 ```
@@ -61,9 +77,9 @@ First-time setup and uncached build dependencies require internet access. After 
 ## Compile Kotlin locally
 
 1. Follow the [ARM64 testing guide](docs/device-testing.md) to provision Termux, SDK 35 and the verified dependencies. Only setup needs a connection.
-2. Start the local worker, then choose **Tools → Check worker** and select **Termux → BuilderApp**.
-3. In **Projects**, save the Pocket sample ZIP. Optionally edit [MainActivity.kt](sample-projects/pocket/src/main/kotlin/MainActivity.kt), leaving the rest of the project intact. Import the ZIP or folder.
-4. Choose **Details → Debug APK → Build with Termux**. Confirm the transfer of this single source file to Termux on your device. Select the worker folder again.
+2. Start the local worker, then choose **Tools → Local worker → Check worker** and select **Termux → BuilderApp**.
+3. Use **Projects → + → Save Pocket ZIP**. Optionally edit [MainActivity.kt](sample-projects/pocket/src/main/kotlin/MainActivity.kt), leaving the rest of the project intact. Import the ZIP or folder.
+4. Tap the project name, then choose **Build → Debug APK → Build APK**. Confirm the transfer of this single source file to Termux on your device. Select the worker folder again.
 5. Open **History** for the real compiler log, errors or verified APK. Inspect all code before installing.
 
 The worker uses a reviewed Gradle recipe with Kotlin 2.1.20, Android resource linking, D8 and alignment. Imported scripts, wrappers and plugins are never executed. See the [actual host build log](docs/host-build.txt) for the compiler error and success paths.
@@ -75,7 +91,7 @@ The worker uses a reviewed Gradle recipe with Kotlin 2.1.20, Android resource li
   <img src="assets/pipeline.png" width="100%" alt="Hello source to DEX and manifest, signing and verification">
 </picture>
 
-On an ARM64 device, choose **Try Hello**, enter optional text, keep **Debug APK** selected and tap **Build sample APK**. Check **History** for the actual result. The [two-line language](sample-projects/hello/main.builder) only defines an activity and a text literal. The sample needs no network, SDK download or root. It does not compile Kotlin source.
+On an ARM64 device, choose **Projects → + → Hello**, enter optional text, keep **Debug APK** selected and tap **Build APK**. Check **History** for the actual result. The [two-line language](sample-projects/hello/main.builder) only defines an activity and a text literal. The sample needs no network, SDK download or root. It does not compile Kotlin source.
 
 | Component | Compatibility in this alpha |
 | --- | --- |

@@ -64,3 +64,16 @@ Download the **BuilderApp-debug** artifact from a successful Android CI run with
 ## Release controls
 
 Update the version code, version name and matching release notes before dispatching **Prepare Android pre-release** on main. It calls the same CI checks, runs release lint and assembly, and retains an unsigned APK for seven days. The separate write-enabled job only prepares a draft for a new version. It rejects existing releases. Signing credentials stay outside Actions. Download the unsigned artifact, align and sign it privately, verify its signer and alignment, then attach the signed APK and checksums to the draft for review. No automatic publishing or debug APK distribution through Releases.
+
+## Compose interface
+
+Run `./gradlew :app:testDebugUnitTest --rerun-tasks` with JDK 17. The first run also downloads the Robolectric Android runtime from Maven Central. The tests launch MainActivity using Android native graphics on the host. Look in `app/build/screens/` for the unedited render captures.
+
+- Android 14, 390 × 844 dp, dark. Skip the introduction, create Pocket from bundled assets, open its details, select the build configuration, verify the release blocker and switch to Indonesian.
+- Android 15, 840 × 1024 dp, light. Open Settings through the navigation rail.
+
+The host reports its own ABI and storage values. No project is compiled for these screenshots. They do not exercise an emulator, a physical device, the document provider, package installer or Android Keystore.
+
+Before signing a release, repeat the navigation with large fonts, TalkBack, animation scale zero, gesture and three-button navigation. Rotate during a build, cancel a worker job and inspect history. Follow the [ARM64 procedure](device-testing.md) for signed output and offline worker checks.
+
+On shared GitHub runners, the verification task sets `-PciGraphics` to resolve the Robolectric group and its Android test runtimes through Google's Maven Central mirror. This keeps large graphics downloads separate from the normal Maven Central endpoint. Ordinary local builds, the Pocket recipe and the Android app do not use this setting.

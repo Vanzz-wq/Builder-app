@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.0-alpha.3 — Native workspace (unreleased)
+
+- Added adaptive Compose navigation, guided setup, a searchable library and local Pocket template creation.
+- Added recipe checks before build selection, timestamped logs, a searchable console and artifact details.
+- Kept the Room schema, application ID, debug signing and local Termux protocol unchanged.
+
 ## v0.2.0-alpha.2 — Local Kotlin Builds
 
 - Added the Pocket Kotlin Gradle project and offline Termux worker.

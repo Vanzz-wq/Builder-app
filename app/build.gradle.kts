@@ -20,14 +20,21 @@ android {
         applicationId = "dev.builderapp"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.0-alpha.2"
+        versionCode = 4
+        versionName = "0.2.0-alpha.3"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    testOptions.unitTests.isIncludeAndroidResources = true
+    if (providers.gradleProperty("ciGraphics").isPresent) {
+        testOptions.unitTests.all {
+            it.systemProperty("robolectric.dependency.repo.url",
+                "https://maven-central.storage-download.googleapis.com/maven2/")
+        }
+    }
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("sampleAssets"))
     packaging.resources.excludes += setOf("META-INF/DEPENDENCIES", "META-INF/INDEX.LIST")
 }
@@ -49,5 +56,7 @@ dependencies {
     implementation(libs.coroutines)
     implementation(libs.document)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.composeTest)
 }
 tasks.named("preBuild") { dependsOn(samples) }

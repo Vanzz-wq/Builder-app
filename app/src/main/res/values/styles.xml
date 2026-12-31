@@ -1,0 +1,7 @@
+<resources>
+    <style name="BuilderBase" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/graphite</item>
+        <item name="android:colorAccent">#42D9A0</item>
+    </style>
+    <style name="BuilderTheme" parent="BuilderBase"/>
+</resources>

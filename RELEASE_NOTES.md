@@ -1,41 +1,42 @@
-![BuilderApp Local Kotlin Builds](assets/releases/native.png)
+![BuilderApp](assets/banner.png)
 
-# v0.2.0-alpha.2 — Local Kotlin Builds
+# v0.2.0-alpha.3 — Native workspace
 
-**Android pre-release · Physical device validation pending**
+**Pre-release draft · Physical ARM64 testing pending**
 
 Your device. Your code. Your builds.
 
-## What's new
+## What changed
 
-Pocket is a minimal Android Gradle project with a real Kotlin activity. BuilderApp can export its sources, validate an imported copy and pass the editable Kotlin file to a local Termux worker. The worker compiles resources and Kotlin, runs D8, packages the APK and aligns it. BuilderApp checks the returned archive and signs it with a dedicated Android Keystore debug key.
+- Navigate with five tabs on phones or a rail on tablets. Use the clock on Home or Build to open history.
+- Create a local Pocket project, or search and sort imported projects. Review module compatibility before starting a build.
+- Follow observed compiler and signing stages. Search, copy or export timestamped logs from the console.
+- Open an attempt to check its duration, verification outcome and APK details. Inspect the checksum before exporting or sharing.
+- Follow the setup guide in English or Indonesian. Manage the optional R8 cache independently of the Termux worker.
 
-The original Hello experiment remains available without Termux. The new path uses a separate toolchain and signing identity.
+## Interface
 
-## Install the APK
+![Pocket configuration on the test host](assets/screens/build.png)
 
-Download **BuilderApp-v0.2.0-alpha.2.apk** from the release assets. Verify its SHA-256 before installing on an ARM64 Android 8+ test device. If replacing a differently signed development build, export your projects and APKs before uninstalling it. Uninstalling removes private app data and local signing keys.
+[Home](assets/screens/home.png) · [Tools](assets/screens/tools.png) · [Tablet settings](assets/screens/tablet.png)
 
-- APK SHA-256 `f7153314012f39e3e44d11706218a70bf68fed1d1fc907b6b0456d26649aa6f7`
-- Signing certificate SHA-256 `37510bcfee095b2a6165615921a397a49699f7828a646b498b31c04a981e925b`
+Captured from MainActivity with Robolectric native graphics. The host fails the ARM64 check, so compilation is disabled.
 
-**BuilderApp-v0.2.0-alpha.2-source.zip** contains the complete project, README and Gradle Wrapper. **SHA256SUMS.txt** covers all three downloadable files.
+## Install and test
 
-## Build and test
-
-Use JDK 17, SDK Platform 35 and Build Tools 35.0.0 to build BuilderApp.
+No signed alpha.3 package has been published. To test this revision, use JDK 17, SDK 35 and Build Tools 35.0.0. Run the following from the source root.
 
 ```sh
-./gradlew assembleDebug
+./gradlew test lint assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Follow the [phone setup guide](https://github.com/Vanzz-wq/Builder-app/blob/v0.2.0-alpha.2/docs/device-testing.md) for ARM64 Termux, OpenJDK, Gradle, AAPT2 and licensed SDK stubs. Setup downloads missing dependencies. Worker builds always request Gradle offline mode. The sample requires Android API 26+, at least 1.5 GiB available RAM and 1 GiB free storage after setup.
+Android requires matching signing certificates for updates. Export projects and artifacts before uninstalling a conflicting build. Uninstalling removes private history and local debug keys.
 
-## Verification and limits
+## Scope and privacy
 
-Valid Kotlin and a deliberate syntax error were tested with the worker on Linux. Android SDK tools verified the host-generated Pocket APK signature, alignment and launcher. No physical phone result is claimed. Android process restrictions, provider compatibility and Keystore behavior still require testing.
+Use Android 8 or newer. The experimental builders require ARM64. Try **Projects → + → Hello** offline, or follow [the physical testing guide](docs/device-testing.md) for Pocket. Pocket needs a matching local Termux checkout, an SDK platform and online dependency setup before offline builds. General Gradle recipes and release signing remain unavailable.
 
-The app supports one reviewed recipe and one editable Kotlin file. Pocket supports debug builds only. Arbitrary Gradle scripts and Android Gradle Plugin projects remain blocked. No cloud compiler or account is involved. After confirmation, Termux receives local source and can retain logs or temporary files after interruption. Treat it as a trusted app.
+BuilderApp does not upload projects or collect analytics. Confirming a Pocket build sends one Kotlin file to Termux on the same device. Shared and exported copies are controlled by the destination. Logs can contain file names and compiler diagnostics. Review them before sharing.
 
-The next milestone is a repeatable offline ARM64 build and install with a changed text literal.
+Host tests cannot validate Android Keystore, Termux document grants, process survival or package installation on physical hardware.
